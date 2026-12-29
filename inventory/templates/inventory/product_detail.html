@@ -1,0 +1,220 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}{{ product.name }} | Sellora{% endblock %}
+
+{% block content %}
+
+<div style="display:flex; justify-content:space-between;
+            align-items:center; flex-wrap:wrap; gap:15px;
+            margin-bottom:25px;">
+
+    <div>
+        {% if module_access.inventory %}
+<a href="{% url 'inventory:product_list' business.id %}"
+           class="muted" style="font-size:12px;">
+            ← Back to products
+        </a>
+{% endif %}
+
+        <h1 style="margin:12px 0 5px;">{{ product.name }}</h1>
+
+        <div class="muted" style="font-size:12px;">
+            {{ product.sku|default:"No SKU" }}
+            · {{ product.get_product_type_display }}
+        </div>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+
+        {% if module_access.inventory %}
+{% if module_rights.inventory.edit %}
+<a href="{% url 'inventory:product_edit' business.id product.id %}"
+           class="btn btn-secondary">
+            Edit product
+        </a>
+{% endif %}
+{% endif %}
+
+        {% if product.track_stock %}
+            {% if module_access.inventory %}
+<a href="{% url 'inventory:stock_adjustment' business.id product.id %}"
+               class="btn">
+                Adjust stock
+            </a>
+{% endif %}
+        {% endif %}
+
+    </div>
+
+</div>
+
+<div class="grid" style="margin-bottom:22px;">
+
+    <div class="stat-card">
+        <div class="stat-label">Available stock</div>
+
+        <div class="stat-value">
+            {% if product.track_stock %}
+                {{ product.stock_balance|floatformat:3 }}
+            {% else %}
+                —
+            {% endif %}
+        </div>
+
+        <div class="muted" style="font-size:11px;">
+            {{ product.unit }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Cost price</div>
+        <div class="stat-value" style="font-size:21px;">
+            {{ business.currency }} {{ product.cost_price|floatformat:2 }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Selling price</div>
+        <div class="stat-value" style="font-size:21px;">
+            {{ business.currency }} {{ product.selling_price|floatformat:2 }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Estimated stock value</div>
+        <div class="stat-value" style="font-size:21px;">
+            {% if product.track_stock %}
+                {{ business.currency }}
+                {{ product.stock_value|floatformat:2 }}
+            {% else %}
+                —
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<div class="panel" style="margin-bottom:22px;">
+
+    <h3 style="margin-top:0;">Product information</h3>
+
+    <div class="grid" style="grid-template-columns:
+                             repeat(auto-fit,minmax(180px,1fr));">
+
+        <div>
+            <div class="stat-label">Category</div>
+            <p>{{ product.category.name|default:"Not categorised" }}</p>
+        </div>
+
+        <div>
+            <div class="stat-label">Minimum stock</div>
+            <p>
+                {{ product.minimum_stock|floatformat:3 }}
+                {{ product.unit }}
+            </p>
+        </div>
+
+        <div>
+            <div class="stat-label">Stock status</div>
+
+            {% if product.stock_status == 'in_stock' %}
+                <span class="badge badge-green">In stock</span>
+            {% elif product.stock_status == 'low_stock' %}
+                <span class="badge badge-yellow">Low stock</span>
+            {% elif product.stock_status == 'out_of_stock' %}
+                <span class="badge badge-red">Out of stock</span>
+            {% else %}
+                <span class="badge badge-grey">Not tracked</span>
+            {% endif %}
+        </div>
+
+        <div>
+            <div class="stat-label">Created</div>
+            <p>{{ product.created_at|date:"d M Y" }}</p>
+        </div>
+
+    </div>
+
+    {% if product.description %}
+        <hr style="border:0; border-top:1px solid var(--border);">
+        <div class="stat-label">Description</div>
+        <p style="font-size:13px; line-height:1.7;">
+            {{ product.description }}
+        </p>
+    {% endif %}
+
+</div>
+
+<div class="panel">
+
+    <h3 style="margin-top:0;">Stock movement history</h3>
+
+    <p class="muted" style="font-size:12px;">
+        Every stock change is recorded here.
+    </p>
+
+    <div class="table-wrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Movement</th>
+                    <th>Reason</th>
+                    <th>Quantity</th>
+                    <th>Unit cost</th>
+                    <th>Reference</th>
+                    <th>Recorded by</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for movement in movements %}
+
+                    <tr>
+                        <td>{{ movement.created_at|date:"d M Y H:i" }}</td>
+
+                        <td>
+                            {% if movement.direction == 'IN' %}
+                                <span class="badge badge-green">Stock In</span>
+                            {% else %}
+                                <span class="badge badge-red">Stock Out</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ movement.get_movement_type_display }}</td>
+
+                        <td>
+                            {{ movement.quantity|floatformat:3 }}
+                            {{ product.unit }}
+                        </td>
+
+                        <td>
+                            {{ business.currency }}
+                            {{ movement.unit_cost|floatformat:2 }}
+                        </td>
+
+                        <td>{{ movement.reference|default:"—" }}</td>
+
+                        <td>{{ movement.created_by }}</td>
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="muted">
+                            No stock movements have been recorded.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

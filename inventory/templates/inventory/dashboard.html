@@ -1,0 +1,502 @@
+
+{% extends 'inventory/base.html' %}
+
+{% block title %}Inventory Overview | Sellora{% endblock %}
+
+{% block content %}
+
+<style>
+    .inventory-heading {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:15px;
+        flex-wrap:wrap;
+        margin-bottom:25px;
+    }
+
+    .inventory-heading h1 {
+        margin:8px 0;
+    }
+
+    .inventory-heading p {
+        font-size:13px;
+        line-height:1.6;
+    }
+
+    .inventory-metrics {
+        display:grid;
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        gap:15px;
+        margin-bottom:22px;
+    }
+
+    .inventory-metric {
+        min-width:0;
+    }
+
+    .inventory-metric .metric-label {
+        margin-bottom:10px;
+    }
+
+    .inventory-metric .metric-value {
+        overflow-wrap:anywhere;
+    }
+
+    .inventory-value-panel {
+        margin-bottom:22px;
+    }
+
+    .inventory-value {
+        font-size:clamp(24px,3vw,31px);
+        font-weight:850;
+        margin-top:10px;
+        overflow-wrap:anywhere;
+    }
+
+    .inventory-alerts {
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:18px;
+        margin-bottom:22px;
+    }
+
+    .inventory-alert-item {
+        padding:13px 0;
+        border-bottom:1px solid var(--border);
+    }
+
+    .inventory-alert-item:last-child {
+        border-bottom:0;
+    }
+
+    .inventory-alert-name {
+        font-size:13px;
+        font-weight:700;
+        overflow-wrap:anywhere;
+    }
+
+    .inventory-alert-meta {
+        font-size:11px;
+        margin-top:5px;
+        line-height:1.6;
+    }
+
+    .inventory-alert-link {
+        display:inline-block;
+        color:var(--accent);
+        font-size:11px;
+        font-weight:700;
+        margin-top:7px;
+    }
+
+    .inventory-section-heading {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:12px;
+        flex-wrap:wrap;
+        margin-bottom:16px;
+    }
+
+    .inventory-section-heading h2,
+    .inventory-section-heading h3 {
+        margin:0;
+    }
+
+    .inventory-section-heading p {
+        font-size:11px;
+        margin:5px 0 0;
+    }
+
+    .inventory-table td {
+        white-space:nowrap;
+    }
+
+    .inventory-table td:first-child {
+        white-space:normal;
+        min-width:140px;
+    }
+
+    .inventory-empty {
+        padding:22px 10px;
+        font-size:12px;
+        text-align:center;
+        line-height:1.7;
+    }
+
+    @media(max-width:900px) {
+        .inventory-metrics {
+            grid-template-columns:repeat(2,minmax(0,1fr));
+        }
+    }
+
+    @media(max-width:600px) {
+        .inventory-heading {
+            align-items:stretch;
+        }
+
+        .inventory-heading .btn {
+            width:100%;
+            justify-content:center;
+        }
+
+        .inventory-alerts {
+            grid-template-columns:1fr;
+            gap:14px;
+        }
+
+        .inventory-metrics {
+            gap:10px;
+        }
+
+        .inventory-metric {
+            padding:15px;
+        }
+
+        .inventory-value-panel {
+            padding:17px;
+        }
+
+        .inventory-table th,
+        .inventory-table td {
+            padding:11px 9px;
+            font-size:11px;
+        }
+    }
+</style>
+
+
+<!-- PAGE HEADING -->
+
+<div class="inventory-heading">
+
+    <div>
+        <div class="muted" style="font-size:11px;">
+            {{ business.name }} / INVENTORY
+        </div>
+
+        <h1>Inventory overview</h1>
+
+        <p class="muted">
+            Monitor your products, stock levels and inventory movements.
+        </p>
+    </div>
+
+    {% if module_access.inventory %}
+{% if module_rights.inventory.create %}
+<a href="{% url 'inventory:product_create' business.id %}"
+       class="btn">
+        + Add product
+    </a>
+{% endif %}
+{% endif %}
+
+</div>
+
+
+<!-- INVENTORY METRICS -->
+
+<div class="inventory-metrics">
+
+    <div class="card inventory-metric">
+        <div class="metric-label">Total products</div>
+
+        <div class="metric-value">
+            {{ total_products|default:0 }}
+        </div>
+
+        <div class="metric-note">
+            Active products
+        </div>
+    </div>
+
+
+    <div class="card inventory-metric">
+        <div class="metric-label">Tracked products</div>
+
+        <div class="metric-value">
+            {{ tracked_products|default:0 }}
+        </div>
+
+        <div class="metric-note">
+            Stock-managed items
+        </div>
+    </div>
+
+
+    <div class="card inventory-metric">
+        <div class="metric-label">Low stock</div>
+
+        <div class="metric-value" style="color:var(--yellow);">
+            {{ low_stock_count|default:0 }}
+        </div>
+
+        <div class="metric-note">
+            At or below minimum level
+        </div>
+    </div>
+
+
+    <div class="card inventory-metric">
+        <div class="metric-label">Out of stock</div>
+
+        <div class="metric-value" style="color:var(--red);">
+            {{ out_of_stock_count|default:0 }}
+        </div>
+
+        <div class="metric-note">
+            No available quantity
+        </div>
+    </div>
+
+</div>
+
+
+<!-- INVENTORY VALUE -->
+
+<section class="panel inventory-value-panel">
+
+    <div class="metric-label">
+        Estimated inventory value
+    </div>
+
+    <div class="inventory-value">
+        {{ business.currency }} {{ stock_value|default:0|floatformat:2 }}
+    </div>
+
+    <p class="muted" style="font-size:11px;line-height:1.6;margin:8px 0 0;">
+        Estimated using current product cost prices.
+        This is an inventory estimate, not a final accounting valuation.
+    </p>
+
+</section>
+
+
+<!-- STOCK ALERTS -->
+
+<div class="inventory-alerts">
+
+    <!-- LOW STOCK -->
+
+    <section class="panel">
+
+        <div class="inventory-section-heading">
+
+            <div>
+                <h3>Low stock products</h3>
+
+                <p class="muted">
+                    Products that may need restocking.
+                </p>
+            </div>
+
+            <span class="badge badge-yellow">
+                {{ low_stock_count }} items
+            </span>
+
+        </div>
+
+
+        {% for product in low_stock_products %}
+
+            <div class="inventory-alert-item">
+
+                <div class="inventory-alert-name">
+                    {{ product.name }}
+                </div>
+
+                <div class="inventory-alert-meta muted">
+                    Available:
+                    {{ product.stock_balance|floatformat:3 }}
+                    {{ product.unit }}
+
+                    · Minimum:
+                    {{ product.minimum_stock|floatformat:3 }}
+                </div>
+
+                {% if module_access.inventory %}
+<a href="{% url 'inventory:product_detail' business.id product.id %}"
+                   class="inventory-alert-link">
+                    View product →
+                </a>
+{% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="inventory-empty muted">
+                <div style="font-size:22px;margin-bottom:8px;">✓</div>
+                No products currently require restocking.
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- OUT OF STOCK -->
+
+    <section class="panel">
+
+        <div class="inventory-section-heading">
+
+            <div>
+                <h3>Out of stock</h3>
+
+                <p class="muted">
+                    Products with no available quantity.
+                </p>
+            </div>
+
+            <span class="badge badge-red">
+                {{ out_of_stock_count }} items
+            </span>
+
+        </div>
+
+
+        {% for product in out_of_stock_products %}
+
+            <div class="inventory-alert-item">
+
+                <div class="inventory-alert-name">
+                    {{ product.name }}
+                </div>
+
+                <div class="inventory-alert-meta muted">
+                    SKU: {{ product.sku|default:"Not assigned" }}
+                </div>
+
+                {% if module_access.inventory %}
+<a href="{% url 'inventory:product_detail' business.id product.id %}"
+                   class="inventory-alert-link">
+                    View product →
+                </a>
+{% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="inventory-empty muted">
+                <div style="font-size:22px;margin-bottom:8px;">✓</div>
+                No products are currently out of stock.
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+
+<!-- RECENT STOCK MOVEMENTS -->
+
+<section class="panel">
+
+    <div class="inventory-section-heading">
+
+        <div>
+            <h3>Recent stock movements</h3>
+
+            <p class="muted">
+                Latest inventory adjustments and stock activity.
+            </p>
+        </div>
+
+    </div>
+
+
+    <div class="table-wrap">
+
+        <table class="inventory-table">
+
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Movement</th>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>Recorded by</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+
+            <tbody>
+
+                {% for movement in recent_movements %}
+
+                    <tr>
+
+                        <td>
+                            {{ movement.product.name }}
+                        </td>
+
+
+                        <td>
+
+                            {% if movement.direction == 'IN' %}
+
+                                <span class="badge badge-green">
+                                    Stock In
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge badge-red">
+                                    Stock Out
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+                            {{ movement.get_movement_type_display }}
+                        </td>
+
+
+                        <td>
+                            {{ movement.quantity|floatformat:3 }}
+                            {{ movement.product.unit }}
+                        </td>
+
+
+                        <td>
+                            {{ movement.created_by|default:"System" }}
+                        </td>
+
+
+                        <td>
+                            {{ movement.created_at|date:"d M Y, H:i" }}
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="6">
+
+                            <div class="inventory-empty muted">
+                                No stock movements have been recorded yet.
+                            </div>
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

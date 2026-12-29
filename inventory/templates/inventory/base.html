@@ -1,0 +1,802 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f1117">
+
+    <title>{% block title %}Inventory | Sellora{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0f1117;
+            --sidebar: #151821;
+            --panel: #191e29;
+            --panel2: #202635;
+            --border: #2b3241;
+            --text: #f1f5f9;
+            --muted: #929bad;
+            --teal: #21c7a8;
+            --teal-dark: #123c37;
+            --red: #fb7185;
+            --yellow: #fbbf24;
+            --green: #34d399;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        /* MAIN LAYOUT */
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            flex-shrink: 0;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 24px 16px;
+
+            position: fixed;
+            inset: 0 auto 0 0;
+            overflow-y: auto;
+            z-index: 20;
+        }
+
+        .brand {
+            display: block;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            padding: 0 12px 30px;
+        }
+
+        .brand span {
+            color: var(--teal);
+        }
+
+        .business-name {
+            margin: 0 8px 25px;
+            padding: 12px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 13px;
+            color: var(--muted);
+            overflow-wrap: anywhere;
+        }
+
+        .business-name strong {
+            display: block;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            color: #737e91;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+            padding: 12px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 13px;
+            margin: 3px 0;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--teal-dark);
+            color: var(--teal);
+        }
+
+        .nav-link span {
+            width: 18px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        /* WORKSPACE LINK */
+
+        .workspace-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            margin-top: 25px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--muted);
+            font-size: 12px;
+            transition: .2s;
+        }
+
+        .workspace-link:hover {
+            background: var(--teal-dark);
+            border-color: var(--teal);
+            color: var(--teal);
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            margin-left: 245px;
+        }
+
+        .topbar {
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 0 32px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(21, 24, 33, .9);
+        }
+
+        .topbar-title {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .topbar small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 3px;
+            font-weight: 400;
+        }
+
+        .workspace-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 12px;
+            white-space: nowrap;
+            transition: .2s;
+        }
+
+        .workspace-button:hover {
+            color: var(--teal);
+            border-color: var(--teal);
+            background: var(--teal-dark);
+        }
+
+        .content {
+            padding: 30px;
+            max-width: 1500px;
+            margin: auto;
+            min-width: 0;
+        }
+
+        /* HEADINGS */
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 25px;
+            margin: 0 0 6px;
+        }
+
+        h2 {
+            font-size: 17px;
+            margin: 0 0 15px;
+        }
+
+        h3 {
+            font-size: 15px;
+            margin: 0 0 8px;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* BUTTONS */
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 16px;
+            background: var(--teal);
+            color: #06251f;
+            font-weight: 800;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-secondary {
+            background: var(--panel2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-danger {
+            background: #4a202b;
+            color: #fecdd3;
+        }
+
+        /* CARDS AND PANELS */
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .grid.two {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .card,
+        .panel,
+        .stat-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .metric-label,
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .metric-value,
+        .stat-value {
+            font-size: 25px;
+            font-weight: 800;
+            margin-top: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .metric-note {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        /* TABLES */
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th,
+        td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        tr:last-child td {
+            border-bottom: 0;
+        }
+
+        /* BADGES */
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .badge-green {
+            color: #86efac;
+            background: #123426;
+        }
+
+        .badge-yellow {
+            color: #fde68a;
+            background: #3a3015;
+        }
+
+        .badge-red {
+            color: #fca5a5;
+            background: #3b1e23;
+        }
+
+        .badge-grey {
+            color: #cbd5e1;
+            background: #303744;
+        }
+
+        /* FORMS */
+
+        .form-control {
+            width: 100%;
+            padding: 12px 13px;
+            background: #111620;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--teal);
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: #c4cbd6;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-check-input {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--teal);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .field {
+            margin-bottom: 17px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .helptext {
+            color: var(--muted);
+            font-size: 11px;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .errorlist {
+            color: var(--red);
+            font-size: 12px;
+            padding-left: 18px;
+        }
+
+        /* MESSAGES */
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 8px;
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .message.success {
+            border-color: #17664f;
+        }
+
+        .message.error {
+            border-color: #8b3447;
+        }
+
+        .message.warning {
+            border-color: #806221;
+        }
+
+        /* OTHER ELEMENTS */
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .search-bar .form-control {
+            max-width: 320px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: 0;
+        }
+
+        .detail-row span:first-child {
+            color: var(--muted);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px 15px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .text-teal {
+            color: var(--teal);
+        }
+
+        .text-red {
+            color: var(--red);
+        }
+
+        .text-green {
+            color: var(--green);
+        }
+
+        .mobile-title {
+            display: none;
+        }
+
+        /* TABLET */
+
+        @media(max-width: 1050px) {
+            .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* MOBILE */
+
+        @media(max-width: 700px) {
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: fixed;
+                inset: auto 0 0;
+                padding: 7px 5px;
+                border-right: 0;
+                border-top: 1px solid var(--border);
+                display: flex;
+                justify-content: space-around;
+                background: #151821;
+                overflow: visible;
+            }
+
+            .brand,
+            .business-name,
+            .nav-label,
+            .workspace-link {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                width: 100%;
+                justify-content: space-around;
+                align-items: center;
+            }
+
+            .nav-link {
+                flex: 1;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 4px;
+                font-size: 9px;
+                padding: 9px 3px;
+                margin: 0;
+                text-align: center;
+                border-radius: 7px;
+                min-width: 0;
+            }
+
+            .nav-link span {
+                font-size: 16px;
+                width: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding-bottom: 78px;
+            }
+
+            .topbar {
+                height: 60px;
+                padding: 0 15px;
+            }
+
+            .topbar-title {
+                font-size: 13px;
+            }
+
+            .topbar small {
+                font-size: 10px;
+            }
+
+            .workspace-button {
+                font-size: 10px;
+                padding: 8px 9px;
+            }
+
+            .content {
+                padding: 20px 15px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .grid {
+                gap: 10px;
+                margin-bottom: 16px;
+            }
+
+            .grid.two {
+                grid-template-columns: 1fr;
+            }
+
+            .card,
+            .panel,
+            .stat-card {
+                padding: 15px;
+            }
+
+            .metric-value,
+            .stat-value {
+                font-size: 19px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .topbar-actions {
+                gap: 8px;
+            }
+
+            .empty {
+                padding: 25px 10px;
+            }
+
+            .btn {
+                max-width: 100%;
+            }
+        }
+
+        /* SMALL PHONES */
+
+        @media(max-width: 390px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                padding: 0 10px;
+            }
+
+            .content {
+                padding: 17px 12px;
+            }
+
+            .nav-link {
+                font-size: 8px;
+                padding: 8px 2px;
+            }
+        }
+
+    </style>
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="{% url 'businesses:workspace' business.id %}" class="brand">
+            sellora<span>.</span>
+        </a>
+
+        <div class="business-name">
+            <strong>{{ business.name }}</strong>
+            Inventory workspace
+        </div>
+
+        <nav>
+
+            <div class="nav-label">INVENTORY MANAGEMENT</div>
+
+            {% if module_access.inventory %}
+<a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+               href="{% url 'inventory:dashboard' business.id %}">
+                <span>▦</span>
+                Overview
+            </a>
+{% endif %}
+
+            {% if module_access.inventory %}
+<a class="nav-link {% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'product_detail' or request.resolver_match.url_name == 'product_edit' %}active{% endif %}"
+               href="{% url 'inventory:product_list' business.id %}">
+                <span>▣</span>
+                Products
+            </a>
+{% endif %}
+
+            {% if module_access.inventory %}
+{% if module_rights.inventory.create %}
+<a class="nav-link {% if request.resolver_match.url_name == 'product_create' %}active{% endif %}"
+               href="{% url 'inventory:product_create' business.id %}">
+                <span>＋</span>
+                Add product
+            </a>
+{% endif %}
+{% endif %}
+
+            {% if module_access.inventory %}
+<a class="nav-link {% if 'category' in request.resolver_match.url_name %}active{% endif %}"
+               href="{% url 'inventory:category_list' business.id %}">
+                <span>▤</span>
+                Categories
+            </a>
+{% endif %}
+
+        </nav>
+
+        <a href="{% url 'businesses:workspace' business.id %}"
+           class="workspace-link">
+            <span>←</span>
+            Back to Business Workspace
+        </a>
+
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="main">
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                Inventory
+                <small>{{ business.name }} · Stock management</small>
+            </div>
+
+            <a href="{% url 'businesses:workspace' business.id %}"
+               class="workspace-button">
+                ← Workspace
+            </a>
+
+        </header>
+
+        <div class="content">
+
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+
+        </div>
+
+    </main>
+
+</div>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

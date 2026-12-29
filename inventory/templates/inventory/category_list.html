@@ -1,0 +1,70 @@
+{% extends 'inventory/base.html' %}
+{% block title %}Product categories | Sellora{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;
+            flex-wrap:wrap; gap:15px; margin-bottom:25px;">
+    <div>
+        <div class="muted" style="font-size:11px;">INVENTORY</div>
+        <h1 style="margin:8px 0;">Product categories</h1>
+        <p class="muted" style="font-size:13px;">
+            Organise products into reusable categories for this business.
+        </p>
+    </div>
+    {% if module_access.inventory %}
+{% if module_rights.inventory.create %}
+<a href="{% url 'inventory:category_create' business.id %}" class="btn">
+        + Add category
+    </a>
+{% endif %}
+{% endif %}
+</div>
+<div class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Category</th><th>Products</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td style="font-weight:700;">{{ category.name }}</td>
+                    <td>{{ category.products.count }}</td>
+                    <td>
+                        {% if category.is_active %}
+                            <span class="badge badge-green">Active</span>
+                        {% else %}
+                            <span class="badge badge-grey">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if module_access.inventory %}
+{% if module_rights.inventory.edit %}
+<a href="{% url 'inventory:category_edit' business.id category.id %}"
+                           class="btn btn-secondary">Edit</a>
+{% endif %}
+{% endif %}
+                        <form method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="category_id" value="{{ category.id }}">
+                            <button class="btn btn-secondary" type="submit">
+                                {% if category.is_active %}Deactivate{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="text-align:center; padding:35px;">
+                    <h3>No categories yet</h3>
+                    <p class="muted">Create categories such as Groceries, Electronics or Clothing.</p>
+                    {% if module_access.inventory %}
+{% if module_rights.inventory.create %}
+<a href="{% url 'inventory:category_create' business.id %}" class="btn">Create first category</a>
+{% endif %}
+{% endif %}
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

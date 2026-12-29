@@ -1,0 +1,83 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Adjust Stock | Sellora{% endblock %}
+
+{% block content %}
+
+<div style="max-width:650px; margin:auto;">
+
+    {% if module_access.inventory %}
+<a href="{% url 'inventory:product_detail' business.id product.id %}"
+       class="muted" style="font-size:12px;">
+        ← Back to product
+    </a>
+{% endif %}
+
+    <h1 style="margin:20px 0 8px;">Adjust stock</h1>
+
+    <p class="muted" style="font-size:13px;">
+        Record a stock increase or decrease for {{ product.name }}.
+    </p>
+
+    <div class="panel" style="margin:25px 0;">
+
+        <div class="stat-label">Current stock balance</div>
+
+        <div style="font-size:30px; font-weight:800; margin-top:8px;">
+            {{ product.stock_balance|floatformat:3 }}
+            {{ product.unit }}
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <label>Adjustment type</label>
+            {{ form.direction }}
+            {{ form.direction.errors }}
+
+            <label>Quantity</label>
+            {{ form.quantity }}
+            {{ form.quantity.errors }}
+
+            <label>Unit cost</label>
+            {{ form.unit_cost }}
+            {{ form.unit_cost.errors }}
+
+            <label>Reason / Notes</label>
+            {{ form.notes }}
+            {{ form.notes.errors }}
+
+            <p class="muted" style="font-size:11px; line-height:1.6;">
+                Stock adjustments are permanently recorded.
+                Removing more stock than is available is not permitted.
+            </p>
+
+            <div style="display:flex; justify-content:flex-end;
+                        gap:10px; margin-top:20px;">
+
+                {% if module_access.inventory %}
+<a href="{% url 'inventory:product_detail' business.id product.id %}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+{% endif %}
+
+                <button type="submit" class="btn">
+                    Save Adjustment
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}{{ page_title }} | Sellora{% endblock %}
+
+{% block content %}
+
+<div style="max-width:800px; margin:auto;">
+
+    {% if module_access.inventory %}
+<a href="{% url 'inventory:product_list' business.id %}"
+       class="muted" style="font-size:12px;">
+        ← Back to products
+    </a>
+{% endif %}
+
+    <h1 style="margin:20px 0 8px;">{{ page_title }}</h1>
+
+    <p class="muted" style="font-size:13px; margin-bottom:25px;">
+        Add the product details and configure how Sellora
+        should manage its stock.
+    </p>
+
+    <div class="panel">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <h3>Basic information</h3>
+
+            <label>Product name</label>
+            {{ form.name }}
+            {{ form.name.errors }}
+
+            <div style="display:grid;
+                        grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+                        gap:15px;">
+
+                <div>
+                    <label>SKU / Product code</label>
+                    {{ form.sku }}
+                    {{ form.sku.errors }}
+                </div>
+
+                <div>
+                    <label>Category</label>
+                    {{ form.category }}
+                    {{ form.category.errors }}
+                    <p class="muted" style="font-size:11px; margin:6px 0 0;">
+                        {% if module_access.inventory %}
+<a href="{% url 'inventory:category_list' business.id %}">
+                            Manage product categories
+                        </a>
+{% endif %}
+                    </p>
+                </div>
+
+            </div>
+
+            <label>Product type</label>
+            {{ form.product_type }}
+            {{ form.product_type.errors }}
+
+            <label>Description</label>
+            {{ form.description }}
+            {{ form.description.errors }}
+
+            <hr style="border:0; border-top:1px solid var(--border);
+                       margin:25px 0;">
+
+            <h3>Pricing and measurement</h3>
+
+            <div style="display:grid;
+                        grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+                        gap:15px;">
+
+                <div>
+                    <label>Unit of measurement</label>
+                    {{ form.unit }}
+                    {{ form.unit.errors }}
+                </div>
+
+                <div>
+                    <label>Cost price per unit</label>
+                    {{ form.cost_price }}
+                    {{ form.cost_price.errors }}
+                </div>
+
+                <div>
+                    <label>Selling price per unit</label>
+                    {{ form.selling_price }}
+                    {{ form.selling_price.errors }}
+                </div>
+
+                <div>
+                    <label>Minimum stock level</label>
+                    {{ form.minimum_stock }}
+                    {{ form.minimum_stock.errors }}
+                </div>
+
+            </div>
+
+            {% if not product %}
+
+                <hr style="border:0; border-top:1px solid var(--border);
+                           margin:25px 0;">
+
+                <h3>Opening stock</h3>
+
+                <p class="muted" style="font-size:12px;">
+                    If you already have this product in stock,
+                    enter the quantity here. Sellora will record
+                    it as opening stock.
+                </p>
+
+                <div style="display:grid;
+                            grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+                            gap:15px;">
+
+                    <div>
+                        <label>Initial quantity</label>
+                        {{ form.initial_stock }}
+                        {{ form.initial_stock.errors }}
+                    </div>
+
+                    <div>
+                        <label>Opening cost per unit</label>
+                        {{ form.opening_unit_cost }}
+                        {{ form.opening_unit_cost.errors }}
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+            <hr style="border:0; border-top:1px solid var(--border);
+                       margin:25px 0;">
+
+            <label style="display:flex; align-items:center; gap:10px;">
+                {{ form.track_stock }}
+                Track inventory for this product
+            </label>
+
+            <p class="muted" style="font-size:11px; margin-top:8px;">
+                Disable this for products that do not require stock
+                quantity tracking.
+            </p>
+
+            <div style="display:flex; justify-content:flex-end;
+                        gap:10px; margin-top:25px;">
+
+                {% if module_access.inventory %}
+<a href="{% url 'inventory:product_list' business.id %}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+{% endif %}
+
+                <button type="submit" class="btn">
+                    Save Product
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
