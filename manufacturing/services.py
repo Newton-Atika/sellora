@@ -5,8 +5,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Sum, Case, When, F, Value, DecimalField
 from django.utils import timezone
+from inventory.models import Product, StockMovement, StockBatch
 
-from inventory.models import Product, StockMovement
 from inventory.services import create_stock_movement
 
 from .models import (
