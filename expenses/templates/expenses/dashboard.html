@@ -1,0 +1,215 @@
+
+{% extends 'expenses/base.html' %}
+
+{% block title %}Expenses Overview | Sellora{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Expense Overview</h1>
+        <div class="muted">
+            Monitor spending, payments and outstanding expenses.
+        </div>
+    </div>
+
+    {% if module_access.expenses %}
+{% if module_rights.expenses.create %}
+<a href="{% url 'expenses:expense_create' business.id %}" class="btn">
+        + Record expense
+    </a>
+{% endif %}
+{% endif %}
+</div>
+
+<div class="grid">
+
+    <div class="card">
+        <div class="metric-label">Total Expenses Incurred</div>
+        <div class="metric-value">
+            {{ business.currency }} {{ total_expenses|floatformat:2 }}
+        </div>
+        <div class="metric-note">All recorded expenses</div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Total Paid</div>
+        <div class="metric-value text-green">
+            {{ business.currency }} {{ total_paid|floatformat:2 }}
+        </div>
+        <div class="metric-note">Payments made</div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Outstanding Balance</div>
+        <div class="metric-value text-red">
+            {{ business.currency }} {{ outstanding|floatformat:2 }}
+        </div>
+        <div class="metric-note">Expenses not fully paid</div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Today's Expenses</div>
+        <div class="metric-value">
+            {{ business.currency }} {{ today_expenses|floatformat:2 }}
+        </div>
+        <div class="metric-note">Expenses recorded today</div>
+    </div>
+
+</div>
+
+<div class="grid two">
+
+    <section class="panel">
+        <h2>Spending by Category</h2>
+        <div class="muted" style="margin-bottom:18px;">
+            Recorded expense amounts grouped by category.
+        </div>
+
+        {% for category in category_summary %}
+            {% if category.total %}
+                <div style="margin-bottom:18px;">
+                    <div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:7px;">
+                        <span>{{ category.name }}</span>
+                        <strong>
+                            {{ business.currency }} {{ category.total|floatformat:2 }}
+                        </strong>
+                    </div>
+
+                    <div style="height:7px;background:#2b3241;border-radius:20px;overflow:hidden;">
+                        <div style="
+                            height:100%;
+                            width:{% widthratio category.total total_expenses 100 %}%;
+                            max-width:100%;
+                            background:#21c7a8;
+                            border-radius:20px;"></div>
+                    </div>
+
+                    <div class="muted" style="margin-top:5px;font-size:10px;">
+                        {{ category.get_category_type_display }}
+                    </div>
+                </div>
+            {% endif %}
+        {% empty %}
+            <div class="empty">No expense categories available.</div>
+        {% endfor %}
+
+        {% if module_access.expenses %}
+<a href="{% url 'expenses:category_list' business.id %}"
+           class="btn btn-secondary">
+            Manage categories
+        </a>
+{% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Monthly Spending</h2>
+        <div class="muted" style="margin-bottom:18px;">
+            Expense totals recorded this year, by month.
+        </div>
+
+        {% for month in monthly_summary %}
+            <div class="detail-row">
+                <span>
+                    {% if month.expense_date__month == 1 %}January
+                    {% elif month.expense_date__month == 2 %}February
+                    {% elif month.expense_date__month == 3 %}March
+                    {% elif month.expense_date__month == 4 %}April
+                    {% elif month.expense_date__month == 5 %}May
+                    {% elif month.expense_date__month == 6 %}June
+                    {% elif month.expense_date__month == 7 %}July
+                    {% elif month.expense_date__month == 8 %}August
+                    {% elif month.expense_date__month == 9 %}September
+                    {% elif month.expense_date__month == 10 %}October
+                    {% elif month.expense_date__month == 11 %}November
+                    {% elif month.expense_date__month == 12 %}December
+                    {% endif %}
+                </span>
+
+                <strong>
+                    {{ business.currency }} {{ month.total|floatformat:2 }}
+                </strong>
+            </div>
+        {% empty %}
+            <div class="empty">No expenses recorded this year.</div>
+        {% endfor %}
+    </section>
+
+</div>
+
+<section class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px;">
+        <div>
+            <h2>Recent Expenses</h2>
+            <div class="muted">Latest recorded business expenses.</div>
+        </div>
+
+        {% if module_access.expenses %}
+<a href="{% url 'expenses:expense_list' business.id %}"
+           class="btn btn-secondary">
+            View all
+        </a>
+{% endif %}
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Expense</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Paid</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for expense in recent_expenses %}
+                <tr>
+                    <td>
+                        {% if module_access.expenses %}
+<a class="text-teal"
+                           href="{% url 'expenses:expense_detail' business.id expense.id %}">
+                            {{ expense.title }}
+                        </a>
+{% endif %}
+                    </td>
+                    <td>{{ expense.category.name }}</td>
+                    <td>{{ expense.expense_date|date:"d M Y" }}</td>
+                    <td>{{ business.currency }} {{ expense.amount|floatformat:2 }}</td>
+                    <td>{{ business.currency }} {{ expense.amount_paid|floatformat:2 }}</td>
+                    <td>{{ business.currency }} {{ expense.balance_due|floatformat:2 }}</td>
+                    <td>
+                        <span class="status {{ expense.payment_status }}">
+                            {{ expense.get_status_display }}
+                            · {{ expense.payment_status|cut:"_"|title }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty">
+                            No expenses recorded yet.
+                            <br><br>
+                            {% if module_access.expenses %}
+{% if module_rights.expenses.create %}
+<a href="{% url 'expenses:expense_create' business.id %}"
+                               class="btn">
+                                Record your first expense
+                            </a>
+{% endif %}
+{% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,69 @@
+
+{% extends 'expenses/base.html' %}
+
+{% block title %}Record Expense | Sellora{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Record New Expense</h1>
+        <div class="muted">
+            Capture a business cost or operating expense.
+        </div>
+    </div>
+
+    {% if module_access.expenses %}
+<a href="{% url 'expenses:dashboard' business.id %}"
+       class="btn btn-secondary">
+        ← Back
+    </a>
+{% endif %}
+</div>
+
+<div class="panel form-card">
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            {{ form.non_field_errors }}
+        {% endif %}
+
+        <div class="form-grid">
+
+            {% for field in form %}
+                <div class="field {% if field.name == 'description' or field.name == 'notes' %}full{% endif %}">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <span class="helptext">{{ field.help_text }}</span>
+                    {% endif %}
+
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn">
+                Save expense
+            </button>
+
+            {% if module_access.expenses %}
+<a href="{% url 'expenses:expense_list' business.id %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+{% endif %}
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

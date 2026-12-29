@@ -1,0 +1,225 @@
+
+{% extends 'expenses/base.html' %}
+
+{% block title %}{{ expense.title }} | Sellora{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>{{ expense.title }}</h1>
+        <div class="muted">
+            Expense transaction · {{ expense.expense_date|date:"d M Y" }}
+        </div>
+    </div>
+
+    {% if module_access.expenses %}
+<a href="{% url 'expenses:expense_list' business.id %}"
+       class="btn btn-secondary">
+        ← Transactions
+    </a>
+{% endif %}
+</div>
+
+<div class="grid">
+
+    <div class="card">
+        <div class="metric-label">Expense Amount</div>
+        <div class="metric-value">
+            {{ business.currency }} {{ expense.amount|floatformat:2 }}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Amount Paid</div>
+        <div class="metric-value text-green">
+            {{ business.currency }} {{ expense.amount_paid|floatformat:2 }}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Outstanding Balance</div>
+        <div class="metric-value text-red">
+            {{ business.currency }} {{ expense.balance_due|floatformat:2 }}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Payment Status</div>
+        <div style="margin-top:12px;">
+            <span class="status {{ expense.payment_status }}">
+                {{ expense.payment_status|cut:"_"|title }}
+            </span>
+        </div>
+    </div>
+
+</div>
+
+<div class="grid two">
+
+    <section class="panel">
+        <h2>Expense Information</h2>
+
+        <div class="detail-row">
+            <span>Expense title</span>
+            <strong>{{ expense.title }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Category</span>
+            <strong>{{ expense.category.name }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Cost classification</span>
+            <strong>{{ expense.category.get_category_type_display }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Expense date</span>
+            <strong>{{ expense.expense_date|date:"d M Y" }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Due date</span>
+            <strong>
+                {% if expense.due_date %}
+                    {{ expense.due_date|date:"d M Y" }}
+                {% else %}
+                    Not specified
+                {% endif %}
+            </strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Reference</span>
+            <strong>{{ expense.reference|default:"—" }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Recorded by</span>
+            <strong>{{ expense.created_by.get_full_name|default:expense.created_by.username }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Record status</span>
+            <strong>{{ expense.get_status_display }}</strong>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Payment Summary</h2>
+
+        <div class="detail-row">
+            <span>Total expense</span>
+            <strong>
+                {{ business.currency }} {{ expense.amount|floatformat:2 }}
+            </strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Total payments</span>
+            <strong class="text-green">
+                {{ business.currency }} {{ expense.amount_paid|floatformat:2 }}
+            </strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Balance remaining</span>
+            <strong class="text-red">
+                {{ business.currency }} {{ expense.balance_due|floatformat:2 }}
+            </strong>
+        </div>
+
+        <div class="actions">
+            {% if expense.status == 'RECORDED' and expense.balance_due > 0 %}
+                {% if module_access.expenses %}
+{% if module_rights.expenses.process %}
+<a href="{% url 'expenses:expense_payment' business.id expense.id %}"
+                   class="btn">
+                    + Record payment
+                </a>
+{% endif %}
+{% endif %}
+            {% endif %}
+
+            {% if expense.status == 'RECORDED' and not expense.payments.exists %}
+                <form method="POST"
+                      action="{% url 'expenses:expense_void' business.id expense.id %}"
+                      onsubmit="return confirm('Are you sure you want to void this expense?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        Void expense
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        {% if expense.status == 'VOID' %}
+            <p class="muted" style="margin-top:15px;">
+                This expense has been voided and cannot receive payments.
+            </p>
+        {% endif %}
+    </section>
+
+</div>
+
+{% if expense.description or expense.notes %}
+<section class="panel" style="margin-bottom:20px;">
+    <h2>Additional Information</h2>
+
+    {% if expense.description %}
+        <p class="muted">{{ expense.description|linebreaksbr }}</p>
+    {% endif %}
+
+    {% if expense.notes %}
+        <h3 style="margin-top:20px;">Notes</h3>
+        <p class="muted">{{ expense.notes|linebreaksbr }}</p>
+    {% endif %}
+</section>
+{% endif %}
+
+<section class="panel">
+    <h2>Payment History</h2>
+    <div class="muted" style="margin-bottom:15px;">
+        All payments recorded against this expense.
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Payment Date</th>
+                    <th>Payment Method</th>
+                    <th>Reference</th>
+                    <th>Recorded By</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.payment_date|date:"d M Y" }}</td>
+                    <td>{{ payment.get_payment_method_display }}</td>
+                    <td>{{ payment.reference|default:"—" }}</td>
+                    <td>{{ payment.received_by.get_full_name|default:payment.received_by.username }}</td>
+                    <td class="text-green">
+                        {{ business.currency }} {{ payment.amount|floatformat:2 }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty">
+                            No payments have been recorded for this expense.
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

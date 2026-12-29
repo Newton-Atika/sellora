@@ -1,0 +1,84 @@
+
+{% extends 'expenses/base.html' %}
+
+{% block title %}Expense Categories | Sellora{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Expense Categories</h1>
+        <div class="muted">
+            Organise business expenses into meaningful categories.
+        </div>
+    </div>
+
+    {% if module_access.expenses %}
+{% if module_rights.expenses.create %}
+<a href="{% url 'expenses:category_create' business.id %}" class="btn">
+        + Add category
+    </a>
+{% endif %}
+{% endif %}
+</div>
+
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Classification</th>
+                    <th>Description</th>
+                    <th>Total recorded</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td><strong>{{ category.name }}</strong></td>
+
+                    <td>
+                        {{ category.get_category_type_display }}
+                    </td>
+
+                    <td>{{ category.description|default:"—" }}</td>
+
+                    <td>
+                        {{ business.currency }} {{ category.expense_count|default:0|floatformat:2 }}
+                    </td>
+
+                    <td>
+                        {% if category.is_active %}
+                            <span class="status paid">Active</span>
+                        {% else %}
+                            <span class="status void">Inactive</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        <div class="empty">
+                            No expense categories have been created yet.
+                            <br><br>
+                            {% if module_access.expenses %}
+{% if module_rights.expenses.create %}
+<a href="{% url 'expenses:category_create' business.id %}"
+                               class="btn">
+                                Create first category
+                            </a>
+{% endif %}
+{% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

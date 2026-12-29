@@ -1,0 +1,190 @@
+
+{% extends 'expenses/base.html' %}
+
+{% block title %}Record Expense Payment | Sellora{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Record Payment</h1>
+        <div class="muted">
+            Record a payment against {{ expense.title }}.
+        </div>
+    </div>
+
+    {% if module_access.expenses %}
+<a href="{% url 'expenses:expense_detail' business.id expense.id %}"
+       class="btn btn-secondary">
+        ← Back to expense
+    </a>
+{% endif %}
+</div>
+
+
+<div class="grid two">
+
+    <!-- EXPENSE SUMMARY -->
+
+    <section class="panel">
+
+        <h2>Outstanding Expense</h2>
+
+        <p class="muted" style="margin-bottom:20px;">
+            Review the expense balance before recording a payment.
+        </p>
+
+        <div class="detail-row">
+            <span>Expense</span>
+            <strong>{{ expense.title }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Category</span>
+            <strong>{{ expense.category.name }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Total expense</span>
+            <strong>
+                {{ business.currency }}
+                {{ expense.amount|floatformat:2 }}
+            </strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Already paid</span>
+            <strong class="text-green">
+                {{ business.currency }}
+                {{ expense.amount_paid|floatformat:2 }}
+            </strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Outstanding balance</span>
+            <strong class="text-red">
+                {{ business.currency }}
+                {{ expense.balance_due|floatformat:2 }}
+            </strong>
+        </div>
+
+        <div style="margin-top:20px;">
+
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                font-size:12px;
+                margin-bottom:8px;
+            ">
+                <span class="muted">Payment progress</span>
+
+                <strong class="text-teal">
+                    {% widthratio expense.amount_paid expense.amount 100 %}%
+                </strong>
+            </div>
+
+            <div style="
+                height:9px;
+                background:#2b3241;
+                border-radius:20px;
+                overflow:hidden;
+            ">
+                <div style="
+                    height:100%;
+                    width:{% widthratio expense.amount_paid expense.amount 100 %}%;
+                    max-width:100%;
+                    background:#21c7a8;
+                    border-radius:20px;
+                "></div>
+            </div>
+
+        </div>
+
+        <div style="
+            margin-top:20px;
+            padding:13px;
+            border-radius:9px;
+            background:#202635;
+            font-size:12px;
+            color:#cbd5e1;
+            line-height:1.7;
+        ">
+            <strong>Payment reminder</strong>
+            <br>
+            The payment amount cannot exceed the outstanding balance.
+            You can record the remaining amount later if this is a
+            partial payment.
+        </div>
+
+    </section>
+
+
+    <!-- PAYMENT FORM -->
+
+    <section class="panel">
+
+        <h2>Payment Details</h2>
+
+        <p class="muted" style="margin-bottom:20px;">
+            Enter the amount received and how the expense was paid.
+        </p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="message error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+
+                <div class="field">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <span class="helptext">
+                            {{ field.help_text }}
+                        </span>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        <div class="errorlist">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <div class="actions">
+
+                <button type="submit" class="btn">
+                    Save Payment
+                </button>
+
+                {% if module_access.expenses %}
+<a href="{% url 'expenses:expense_detail' business.id expense.id %}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+{% endif %}
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}
