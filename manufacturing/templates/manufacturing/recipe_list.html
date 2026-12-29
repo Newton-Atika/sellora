@@ -1,0 +1,98 @@
+
+{% extends 'manufacturing/base.html' %}
+
+{% block title %}Production Recipes | Sellora{% endblock %}
+
+{% block content %}
+
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:22px;">
+    <div>
+        <h1>Production recipes</h1>
+        <p class="muted">Manage your manufacturing recipes and material requirements.</p>
+    </div>
+
+    {% if module_access.manufacturing %}
+{% if module_rights.manufacturing.create %}
+<a href="{% url 'manufacturing:recipe_create' business.id %}"
+       class="btn btn-primary">
+        + Create recipe
+    </a>
+{% endif %}
+{% endif %}
+</div>
+
+<div class="panel">
+    {% for recipe in recipes %}
+        <div style="padding:18px 0;border-bottom:1px solid var(--border);">
+
+            <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div>
+                    <h3 style="margin:0 0 6px;font-size:15px;">
+                        {{ recipe.name }}
+                    </h3>
+
+                    <div class="muted" style="font-size:12px;">
+                        Output: {{ recipe.product.name }}
+                        · {{ recipe.output_quantity }}
+                        {{ recipe.product.unit }}
+                    </div>
+                </div>
+
+                <span class="status">
+                    {% if recipe.is_active %}Active{% else %}Inactive{% endif %}
+                </span>
+            </div>
+
+            {% if recipe.description %}
+                <p class="muted" style="font-size:12px;">
+                    {{ recipe.description }}
+                </p>
+            {% endif %}
+
+            <div style="margin-top:13px;font-size:12px;">
+                <strong>Required materials</strong>
+
+                <div style="margin-top:8px;">
+                    {% for material in recipe.materials.all %}
+                        <div style="padding:6px 0;color:var(--muted);">
+                            {{ material.product.name }}
+                            — {{ material.quantity }}
+                            {{ material.product.unit }}
+                        </div>
+                    {% empty %}
+                        <div class="muted">No materials recorded.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if recipe.is_active %}
+                {% if module_access.manufacturing %}
+{% if module_rights.manufacturing.create %}
+<a href="{% url 'manufacturing:batch_create' business.id %}"
+                   class="btn btn-secondary"
+                   style="display:inline-block;margin-top:12px;">
+                    Plan production
+                </a>
+{% endif %}
+{% endif %}
+            {% endif %}
+
+        </div>
+    {% empty %}
+        <div class="empty-state" style="padding:35px;text-align:center;">
+            <h3>No recipes yet</h3>
+            <p class="muted">Create a recipe to start manufacturing.</p>
+
+            {% if module_access.manufacturing %}
+{% if module_rights.manufacturing.create %}
+<a href="{% url 'manufacturing:recipe_create' business.id %}"
+               class="btn btn-primary">
+                Create your first recipe
+            </a>
+{% endif %}
+{% endif %}
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

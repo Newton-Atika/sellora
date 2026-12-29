@@ -1,0 +1,212 @@
+
+{% extends 'manufacturing/base.html' %}
+
+{% block title %}{{ batch.batch_number }} | Sellora{% endblock %}
+
+{% block content %}
+
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap;margin-bottom:22px;">
+
+    <div>
+        <div class="muted" style="font-size:11px;">PRODUCTION BATCH</div>
+        <h1 style="margin:7px 0;">{{ batch.batch_number }}</h1>
+
+        <p class="muted" style="font-size:12px;">
+            {{ batch.recipe.product.name }}
+            · {{ batch.production_date|date:"d M Y" }}
+        </p>
+    </div>
+
+    <div>
+        <span class="status">{{ batch.get_status_display }}</span>
+    </div>
+
+</div>
+
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px;">
+
+    <div class="panel">
+        <div class="muted" style="font-size:11px;">Planned quantity</div>
+        <div style="font-size:23px;font-weight:750;margin-top:8px;">
+            {{ batch.planned_quantity }}
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="muted" style="font-size:11px;">Actual output</div>
+        <div style="font-size:23px;font-weight:750;margin-top:8px;">
+            {{ batch.produced_quantity }}
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="muted" style="font-size:11px;">
+            {% if cost_is_estimate %}Estimated production cost{% else %}Production cost{% endif %}
+        </div>
+        <div style="font-size:23px;font-weight:750;margin-top:8px;">
+            {{ business.currency }}
+            {{ display_total_production_cost|floatformat:2 }}
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="muted" style="font-size:11px;">
+            {% if cost_is_estimate %}Estimated cost per unit{% else %}Cost per unit{% endif %}
+        </div>
+        <div style="font-size:23px;font-weight:750;margin-top:8px;">
+            {{ business.currency }}
+            {{ display_unit_cost|floatformat:2 }}
+        </div>
+    </div>
+
+</div>
+
+
+<div class="panel" style="margin-bottom:20px;">
+
+    <h2 style="font-size:16px;margin-top:0;">
+        Material consumption
+    </h2>
+
+    <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;min-width:500px;font-size:12px;">
+
+            <thead>
+                <tr style="color:var(--muted);text-align:left;">
+                    <th style="padding:12px;">Material</th>
+                    <th style="padding:12px;">Planned</th>
+                    <th style="padding:12px;">{% if cost_is_estimate %}Planned use{% else %}Actual used{% endif %}</th>
+                    <th style="padding:12px;">Unit cost</th>
+                    <th style="padding:12px;">Total cost</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in material_rows %}
+                    <tr style="border-top:1px solid var(--border);">
+
+                        <td style="padding:12px;">
+                            {{ row.item.product.name }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            {{ row.item.planned_quantity }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            {{ row.quantity }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            {{ business.currency }}
+                            {{ row.unit_cost|floatformat:2 }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            {{ business.currency }}
+                            {{ row.total_cost|floatformat:2 }}
+                        </td>
+
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" style="padding:20px;">
+                            No materials recorded.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+
+<div class="panel" style="margin-bottom:20px;">
+
+    <h2 style="font-size:16px;margin-top:0;">
+        Production cost summary
+    </h2>
+
+    {% if cost_is_estimate %}
+        <p class="muted" style="font-size:12px;">
+            This is an estimate using the current product cost prices. The final
+            production cost is calculated from the actual FIFO stock batches
+            consumed when you complete production.
+        </p>
+    {% endif %}
+
+    <div style="display:flex;justify-content:space-between;padding:10px 0;">
+        <span class="muted">Material cost</span>
+        <strong>
+            {{ business.currency }}
+            {{ display_material_cost|floatformat:2 }}
+        </strong>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;padding:10px 0;">
+        <span class="muted">Other production costs</span>
+        <strong>
+            {{ business.currency }}
+            {{ batch.other_cost|floatformat:2 }}
+        </strong>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;padding:13px 0;border-top:1px solid var(--border);">
+        <strong>Total production cost</strong>
+        <strong>
+            {{ business.currency }}
+            {{ display_total_production_cost|floatformat:2 }}
+        </strong>
+    </div>
+
+</div>
+
+
+{% if batch.notes %}
+    <div class="panel" style="margin-bottom:20px;">
+        <h3 style="font-size:14px;">Production notes</h3>
+        <p class="muted">{{ batch.notes }}</p>
+    </div>
+{% endif %}
+
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;">
+
+    {% if module_access.manufacturing %}
+<a href="{% url 'manufacturing:batch_list' business.id %}"
+       class="btn btn-secondary">
+        Back to batches
+    </a>
+{% endif %}
+
+    {% if batch.status == 'DRAFT' %}
+
+        {% if module_access.manufacturing %}
+{% if module_rights.manufacturing.process %}
+<a href="{% url 'manufacturing:batch_complete' business.id batch.id %}"
+           class="btn btn-primary">
+            Complete production
+        </a>
+{% endif %}
+{% endif %}
+
+        <form method="post"
+              action="{% url 'manufacturing:batch_cancel' business.id batch.id %}"
+              onsubmit="return confirm('Cancel this production batch?');">
+
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-secondary">
+                Cancel batch
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

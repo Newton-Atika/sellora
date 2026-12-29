@@ -1,0 +1,68 @@
+
+{% extends 'manufacturing/base.html' %}
+
+{% block title %}Plan Production | Sellora{% endblock %}
+
+{% block content %}
+
+<div style="max-width:700px;margin:auto;">
+
+    <div style="margin-bottom:22px;">
+        <div class="muted" style="font-size:11px;">MANUFACTURING</div>
+        <h1 style="margin:7px 0;">Plan production</h1>
+        <p class="muted" style="font-size:12px;">
+            Select a recipe and quantity to create a production batch.
+        </p>
+    </div>
+
+    <div class="panel">
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="field" style="margin-bottom:17px;">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="muted">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="form-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <div style="padding:13px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:18px;">
+                <p class="muted" style="font-size:12px;margin:0;">
+                    Creating this batch will not deduct inventory.
+                    Stock will only change when you complete production.
+                </p>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:10px;">
+                {% if module_access.manufacturing %}
+<a href="{% url 'manufacturing:dashboard' business.id %}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+{% endif %}
+
+                <button type="submit" class="btn btn-primary">
+                    Create production batch
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

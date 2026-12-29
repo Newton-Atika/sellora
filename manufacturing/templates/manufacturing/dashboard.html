@@ -1,0 +1,1297 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Manufacturing | Sellora{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0f1117;
+            --sidebar: #151821;
+            --panel: #191e29;
+            --panel2: #202635;
+            --border: #2b3241;
+            --text: #f1f5f9;
+            --muted: #929bad;
+            --accent: #21c7a8;
+            --accent-dark: #123c37;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* =====================================
+           MAIN LAYOUT
+        ===================================== */
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* =====================================
+           SIDEBAR
+        ===================================== */
+
+        .sidebar {
+            width: 245px;
+            min-width: 245px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            overflow-y: auto;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 25px 16px;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 6px;
+        }
+
+        .brand span {
+            color: var(--accent);
+        }
+
+        .business-name {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 35px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .nav-label {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin: 22px 10px 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            color: #aeb8c8;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--accent-dark);
+            color: var(--accent);
+        }
+
+        .nav-icon {
+            width: 20px;
+            flex-shrink: 0;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .workspace-link {
+            border-top: 1px solid var(--border);
+            margin-top: 25px;
+            padding-top: 18px;
+        }
+
+        /* =====================================
+           MAIN CONTENT
+        ===================================== */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            margin-left: 245px;
+        }
+
+        .topbar {
+            min-height: 72px;
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid var(--border);
+            background: #0f1117;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .workspace-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            background: var(--panel2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: 0.2s ease;
+        }
+
+        .workspace-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .content {
+            width: 100%;
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 30px;
+            min-width: 0;
+        }
+
+        /* =====================================
+           MESSAGES
+        ===================================== */
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        /* =====================================
+           MANUFACTURING DASHBOARD
+        ===================================== */
+
+        .mf-page {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .mf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .mf-header-content {
+            min-width: 0;
+        }
+
+        .mf-eyebrow {
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            margin-bottom: 8px;
+        }
+
+        .mf-header h1 {
+            font-size: 26px;
+            font-weight: 750;
+            margin: 0 0 7px;
+            letter-spacing: -0.5px;
+        }
+
+        .mf-subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .mf-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            align-items: center;
+        }
+
+        /* BUTTONS */
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            background: var(--accent);
+            color: #062c29;
+            padding: 10px 15px;
+            border: 0;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #19b99c;
+            color: #062c29;
+        }
+
+        .btn-secondary {
+            background: var(--panel2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* KPI CARDS */
+
+        .mf-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .mf-stat {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 19px;
+            min-width: 0;
+        }
+
+        .mf-stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .mf-stat-value {
+            font-size: 23px;
+            font-weight: 750;
+            margin-top: 10px;
+            letter-spacing: -0.5px;
+            overflow-wrap: anywhere;
+        }
+
+        .mf-stat-hint {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        /* PANELS */
+
+        .mf-panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 22px;
+            min-width: 0;
+        }
+
+        .mf-section {
+            margin-bottom: 25px;
+            min-width: 0;
+        }
+
+        .mf-section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .mf-section-heading h2 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .mf-section-description {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .mf-view-all {
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .mf-view-all:hover {
+            text-decoration: underline;
+        }
+
+        /* PERFORMANCE */
+
+        .mf-performance {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .mf-performance-item {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 17px;
+            min-width: 0;
+        }
+
+        .mf-performance-value {
+            font-size: 22px;
+            font-weight: 750;
+            margin-top: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        /* RECIPES */
+
+        .mf-recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .mf-recipe {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 17px;
+            min-width: 0;
+            transition: border-color 0.2s ease;
+        }
+
+        .mf-recipe:hover {
+            border-color: #3d5960;
+        }
+
+        .mf-recipe h3 {
+            font-size: 14px;
+            font-weight: 700;
+            margin: 0 0 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .mf-recipe-info {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .mf-recipe-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 11px;
+        }
+
+        .mf-recipe-label {
+            color: var(--muted);
+        }
+
+        .mf-recipe-value {
+            color: var(--text);
+            font-weight: 600;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .mf-recipe-action {
+            display: inline-flex;
+            margin-top: 16px;
+            padding-top: 12px;
+            width: 100%;
+            border-top: 1px solid var(--border);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* TABLE */
+
+        .mf-table-wrap {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .mf-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 650px;
+        }
+
+        .mf-table th,
+        .mf-table td {
+            padding: 13px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .mf-table th {
+            color: var(--muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .mf-table td {
+            color: var(--text);
+        }
+
+        .mf-table tbody tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .mf-table a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .mf-table a:hover {
+            text-decoration: underline;
+        }
+
+        /* STATUS */
+
+        .mf-status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .mf-draft {
+            background: rgba(245,158,11,.12);
+            color: #d99a32;
+        }
+
+        .mf-completed {
+            background: rgba(34,197,94,.12);
+            color: #22c55e;
+        }
+
+        .mf-cancelled {
+            background: rgba(148,163,184,.12);
+            color: var(--muted);
+        }
+
+        /* EMPTY STATES */
+
+        .mf-empty {
+            padding: 35px 18px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            background: var(--panel);
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            line-height: 1.7;
+        }
+
+        .mf-empty a {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .mf-empty p {
+            margin-bottom: 0;
+        }
+
+        /* =====================================
+           MOBILE BOTTOM NAVIGATION
+        ===================================== */
+
+        .mobile-nav {
+            display: none;
+        }
+
+        /* =====================================
+           TABLET
+        ===================================== */
+
+        @media (max-width: 1100px) {
+            .mf-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .mf-recipe-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .content {
+                padding: 25px 20px;
+            }
+        }
+
+        /* =====================================
+           MOBILE
+        ===================================== */
+
+        @media (max-width: 700px) {
+
+            html,
+            body {
+                width: 100%;
+                overflow-x: hidden;
+            }
+
+            .layout {
+                display: block;
+                width: 100%;
+                min-height: 100vh;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                width: 100%;
+                min-width: 0;
+                margin-left: 0;
+                padding-bottom: 90px;
+            }
+
+            .topbar {
+                width: 100%;
+                min-height: 60px;
+                height: auto;
+                padding: 11px 14px;
+                gap: 10px;
+            }
+
+            .topbar-title {
+                font-size: 13px;
+            }
+
+            .workspace-btn {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+
+            .content {
+                width: 100%;
+                max-width: 100%;
+                padding: 20px 14px 25px;
+            }
+
+            .mf-header {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .mf-header h1 {
+                font-size: 22px;
+            }
+
+            .mf-actions {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 9px;
+            }
+
+            .mf-actions .btn {
+                width: 100%;
+                padding: 11px 8px;
+                font-size: 11px;
+                white-space: normal;
+                text-align: center;
+            }
+
+            .mf-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+                margin-bottom: 16px;
+            }
+
+            .mf-stat {
+                padding: 14px;
+                border-radius: 10px;
+            }
+
+            .mf-stat-label {
+                font-size: 11px;
+            }
+
+            .mf-stat-value {
+                font-size: 20px;
+                margin-top: 8px;
+            }
+
+            .mf-panel {
+                padding: 15px;
+                margin-bottom: 17px;
+            }
+
+            .mf-section {
+                margin-bottom: 20px;
+            }
+
+            .mf-section-heading h2 {
+                font-size: 15px;
+            }
+
+            .mf-performance {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .mf-performance-item {
+                padding: 14px;
+            }
+
+            .mf-performance-value {
+                font-size: 20px;
+            }
+
+            .mf-recipe-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .mf-recipe {
+                padding: 15px;
+            }
+
+            .mf-table {
+                min-width: 650px;
+            }
+
+            .mf-empty {
+                padding: 25px 12px;
+            }
+
+            /* MOBILE BOTTOM NAV */
+
+            .mobile-nav {
+                display: flex;
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                width: 100%;
+                height: 68px;
+                padding: 5px 8px;
+                padding-bottom: env(safe-area-inset-bottom, 5px);
+                background: #151821;
+                border-top: 1px solid var(--border);
+                z-index: 9999;
+                justify-content: space-around;
+                align-items: center;
+            }
+
+            .mobile-nav a {
+                flex: 1;
+                min-width: 0;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+                color: var(--muted);
+                font-size: 10px;
+                font-weight: 600;
+                text-align: center;
+                white-space: nowrap;
+            }
+
+            .mobile-nav a.active {
+                color: var(--accent);
+            }
+
+            .mobile-nav .nav-icon {
+                font-size: 19px;
+                line-height: 1;
+            }
+        }
+
+        /* VERY SMALL PHONES */
+
+        @media (max-width: 380px) {
+            .content {
+                padding-left: 11px;
+                padding-right: 11px;
+            }
+
+            .mf-stats {
+                gap: 8px;
+            }
+
+            .mf-stat {
+                padding: 11px;
+            }
+
+            .mf-stat-value {
+                font-size: 18px;
+            }
+
+            .mf-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .mf-panel {
+                padding: 12px;
+            }
+
+            .topbar {
+                padding-left: 11px;
+                padding-right: 11px;
+            }
+
+            .workspace-btn {
+                font-size: 10px;
+                padding: 7px 8px;
+            }
+
+            .mobile-nav a {
+                font-size: 9px;
+            }
+        }
+
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- DESKTOP SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">sell<span>ora</span></div>
+
+        <div class="business-name">
+            {{ business.name }}
+        </div>
+
+        <nav>
+
+            <div class="nav-label">Manufacturing</div>
+
+            {% if module_access.manufacturing %}
+<a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+               href="{% url 'manufacturing:dashboard' business.id %}">
+                <span class="nav-icon">◫</span>
+                <span>Overview</span>
+            </a>
+{% endif %}
+
+            {% if module_access.manufacturing %}
+<a class="nav-link {% if request.resolver_match.url_name == 'recipe_list' %}active{% endif %}"
+               href="{% url 'manufacturing:recipe_list' business.id %}">
+                <span class="nav-icon">▤</span>
+                <span>Production recipes</span>
+            </a>
+{% endif %}
+
+            {% if module_access.manufacturing %}
+{% if module_rights.manufacturing.create %}
+<a class="nav-link {% if request.resolver_match.url_name == 'recipe_create' %}active{% endif %}"
+               href="{% url 'manufacturing:recipe_create' business.id %}">
+                <span class="nav-icon">＋</span>
+                <span>New recipe</span>
+            </a>
+{% endif %}
+{% endif %}
+
+            {% if module_access.manufacturing %}
+<a class="nav-link {% if request.resolver_match.url_name == 'batch_list' %}active{% endif %}"
+               href="{% url 'manufacturing:batch_list' business.id %}">
+                <span class="nav-icon">▦</span>
+                <span>Production batches</span>
+            </a>
+{% endif %}
+
+            {% if module_access.manufacturing %}
+{% if module_rights.manufacturing.create %}
+<a class="nav-link {% if request.resolver_match.url_name == 'batch_create' %}active{% endif %}"
+               href="{% url 'manufacturing:batch_create' business.id %}">
+                <span class="nav-icon">＋</span>
+                <span>Plan production</span>
+            </a>
+{% endif %}
+{% endif %}
+
+            <div class="workspace-link">
+                <a class="nav-link"
+                   href="{% url 'businesses:workspace' business.id %}">
+                    <span class="nav-icon">←</span>
+                    <span>Back to Workspace</span>
+                </a>
+            </div>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                Manufacturing Management
+            </div>
+
+            <a class="workspace-btn"
+               href="{% url 'businesses:workspace' business.id %}">
+                ← Workspace
+            </a>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+
+        <div class="content">
+
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}
+
+            <div class="mf-page">
+
+                <!-- PAGE HEADER -->
+
+                <div class="mf-header">
+
+                    <div class="mf-header-content">
+                        <div class="mf-eyebrow">BUSINESS PRODUCTION</div>
+
+                        <h1>Manufacturing</h1>
+
+                        <div class="mf-subtitle">
+                            Manage recipes, production batches and finished goods.
+                        </div>
+                    </div>
+
+                    <div class="mf-actions">
+
+                        {% if module_access.manufacturing %}
+{% if module_rights.manufacturing.create %}
+<a href="{% url 'manufacturing:recipe_create' business.id %}"
+                           class="btn btn-secondary">
+                            + New recipe
+                        </a>
+{% endif %}
+{% endif %}
+
+                        {% if module_access.manufacturing %}
+{% if module_rights.manufacturing.create %}
+<a href="{% url 'manufacturing:batch_create' business.id %}"
+                           class="btn">
+                            + Plan production
+                        </a>
+{% endif %}
+{% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- KPI CARDS -->
+
+                <div class="mf-stats">
+
+                    <div class="mf-stat">
+                        <div class="mf-stat-label">Active recipes</div>
+                        <div class="mf-stat-value">{{ total_recipes }}</div>
+                        <div class="mf-stat-hint">Production recipes</div>
+                    </div>
+
+                    <div class="mf-stat">
+                        <div class="mf-stat-label">Total batches</div>
+                        <div class="mf-stat-value">{{ total_batches }}</div>
+                        <div class="mf-stat-hint">Production batches recorded</div>
+                    </div>
+
+                    <div class="mf-stat">
+                        <div class="mf-stat-label">Completed batches</div>
+                        <div class="mf-stat-value">{{ completed_count }}</div>
+                        <div class="mf-stat-hint">Successfully completed</div>
+                    </div>
+
+                    <div class="mf-stat">
+                        <div class="mf-stat-label">Pending batches</div>
+                        <div class="mf-stat-value">{{ draft_count }}</div>
+                        <div class="mf-stat-hint">Awaiting completion</div>
+                    </div>
+
+                </div>
+
+
+                <!-- PRODUCTION PERFORMANCE -->
+
+                <div class="mf-panel">
+
+                    <div class="mf-section-heading">
+                        <div>
+                            <h2>Production performance</h2>
+                            <div class="mf-section-description">
+                                Overall manufacturing output and cost.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mf-performance">
+
+                        <div class="mf-performance-item">
+                            <div class="mf-stat-label">Units manufactured</div>
+
+                            <div class="mf-performance-value">
+                                {{ total_units|floatformat:3 }}
+                            </div>
+                        </div>
+
+                        <div class="mf-performance-item">
+                            <div class="mf-stat-label">Total production cost</div>
+
+                            <div class="mf-performance-value">
+                                {{ business.currency }}
+                                {{ total_production_cost|floatformat:2 }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PRODUCTION RECIPES -->
+
+                <div class="mf-section">
+
+                    <div class="mf-section-heading">
+
+                        <div>
+                            <h2>Production recipes</h2>
+                            <div class="mf-section-description">
+                                Recipes and materials used to manufacture products.
+                            </div>
+                        </div>
+
+                        {% if module_access.manufacturing %}
+<a href="{% url 'manufacturing:recipe_list' business.id %}"
+                           class="mf-view-all">
+                            View all →
+                        </a>
+{% endif %}
+
+                    </div>
+
+
+                    <div class="mf-recipe-grid">
+
+                        {% for recipe in recipes %}
+
+                            <div class="mf-recipe">
+
+                                <h3>{{ recipe.name }}</h3>
+
+                                <div class="mf-recipe-info">
+
+                                    <div class="mf-recipe-row">
+                                        <span class="mf-recipe-label">Product</span>
+                                        <span class="mf-recipe-value">
+                                            {{ recipe.product.name }}
+                                        </span>
+                                    </div>
+
+                                    <div class="mf-recipe-row">
+                                        <span class="mf-recipe-label">Recipe output</span>
+                                        <span class="mf-recipe-value">
+                                            {{ recipe.output_quantity }}
+                                            {{ recipe.product.unit }}
+                                        </span>
+                                    </div>
+
+                                    <div class="mf-recipe-row">
+                                        <span class="mf-recipe-label">Materials</span>
+                                        <span class="mf-recipe-value">
+                                            {{ recipe.materials.count }}
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                                {% if module_access.manufacturing %}
+{% if module_rights.manufacturing.create %}
+<a class="mf-recipe-action"
+                                   href="{% url 'manufacturing:batch_create' business.id %}">
+                                    Plan production →
+                                </a>
+{% endif %}
+{% endif %}
+
+                            </div>
+
+                        {% empty %}
+
+                            <div class="mf-empty">
+                                No production recipes created yet.
+
+                                <p>
+                                    {% if module_access.manufacturing %}
+{% if module_rights.manufacturing.create %}
+<a href="{% url 'manufacturing:recipe_create' business.id %}">
+                                        Create your first recipe →
+                                    </a>
+{% endif %}
+{% endif %}
+                                </p>
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- RECENT PRODUCTION BATCHES -->
+
+                <div class="mf-panel">
+
+                    <div class="mf-section-heading">
+
+                        <div>
+                            <h2>Recent production batches</h2>
+                            <div class="mf-section-description">
+                                Monitor planned and completed manufacturing activities.
+                            </div>
+                        </div>
+
+                        {% if module_access.manufacturing %}
+<a href="{% url 'manufacturing:batch_list' business.id %}"
+                           class="mf-view-all">
+                            View all →
+                        </a>
+{% endif %}
+
+                    </div>
+
+
+                    <div class="mf-table-wrap">
+
+                        <table class="mf-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Batch</th>
+                                    <th>Product</th>
+                                    <th>Date</th>
+                                    <th>Planned</th>
+                                    <th>Produced</th>
+                                    <th>Cost</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for batch in recent_batches %}
+
+                                    <tr>
+
+                                        <td>
+                                            {% if module_access.manufacturing %}
+<a href="{% url 'manufacturing:batch_detail' business.id batch.id %}">
+                                                {{ batch.batch_number }}
+                                            </a>
+{% endif %}
+                                        </td>
+
+                                        <td>{{ batch.recipe.product.name }}</td>
+
+                                        <td>
+                                            {{ batch.production_date|date:"d M Y" }}
+                                        </td>
+
+                                        <td>{{ batch.planned_quantity }}</td>
+
+                                        <td>{{ batch.produced_quantity }}</td>
+
+                                        <td>
+                                            {{ business.currency }}
+                                            {{ batch.total_production_cost|floatformat:2 }}
+                                        </td>
+
+                                        <td>
+
+                                            <span class="mf-status
+                                                {% if batch.status == 'COMPLETED' %}
+                                                    mf-completed
+                                                {% elif batch.status == 'DRAFT' %}
+                                                    mf-draft
+                                                {% else %}
+                                                    mf-cancelled
+                                                {% endif %}">
+
+                                                {{ batch.get_status_display }}
+
+                                            </span>
+
+                                        </td>
+
+                                    </tr>
+
+                                {% empty %}
+
+                                    <tr>
+                                        <td colspan="7">
+                                            <div class="mf-empty">
+                                                No production batches recorded yet.
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endblock %}
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- MOBILE BOTTOM NAVIGATION -->
+
+<nav class="mobile-nav">
+
+    {% if module_access.manufacturing %}
+<a href="{% url 'manufacturing:dashboard' business.id %}"
+       class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <span class="nav-icon">◫</span>
+        <span>Overview</span>
+    </a>
+{% endif %}
+
+    {% if module_access.manufacturing %}
+<a href="{% url 'manufacturing:recipe_list' business.id %}"
+       class="{% if request.resolver_match.url_name == 'recipe_list' %}active{% endif %}">
+        <span class="nav-icon">▤</span>
+        <span>Recipes</span>
+    </a>
+{% endif %}
+
+    {% if module_access.manufacturing %}
+<a href="{% url 'manufacturing:batch_list' business.id %}"
+       class="{% if request.resolver_match.url_name == 'batch_list' %}active{% endif %}">
+        <span class="nav-icon">▦</span>
+        <span>Batches</span>
+    </a>
+{% endif %}
+
+</nav>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

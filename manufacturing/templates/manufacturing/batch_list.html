@@ -1,0 +1,130 @@
+
+{% extends 'manufacturing/base.html' %}
+
+{% block title %}Production History | Sellora{% endblock %}
+
+{% block content %}
+
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px;">
+    <div>
+        <h1>Production batches</h1>
+        <p class="muted">Review and manage your production activities.</p>
+    </div>
+
+    {% if module_access.manufacturing %}
+{% if module_rights.manufacturing.create %}
+<a href="{% url 'manufacturing:batch_create' business.id %}"
+       class="btn btn-primary">
+        + Plan production
+    </a>
+{% endif %}
+{% endif %}
+</div>
+
+<div class="panel" style="margin-bottom:18px;">
+    <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;">
+
+        <input type="text"
+               name="q"
+               value="{{ search }}"
+               placeholder="Search batch or recipe..."
+               class="form-control"
+               style="flex:1;min-width:180px;">
+
+        <select name="status"
+                class="form-control"
+                style="max-width:180px;">
+            <option value="">All statuses</option>
+            <option value="DRAFT" {% if selected_status == 'DRAFT' %}selected{% endif %}>Draft</option>
+            <option value="COMPLETED" {% if selected_status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+            <option value="CANCELLED" {% if selected_status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+        </select>
+
+        <button type="submit" class="btn btn-secondary">
+            Filter
+        </button>
+
+        {% if module_access.manufacturing %}
+<a href="{% url 'manufacturing:batch_list' business.id %}"
+           class="btn btn-secondary">
+            Reset
+        </a>
+{% endif %}
+
+    </form>
+</div>
+
+<div class="panel" style="overflow-x:auto;">
+
+    <table style="width:100%;border-collapse:collapse;min-width:750px;font-size:12px;">
+
+        <thead>
+            <tr style="color:var(--muted);text-align:left;">
+                <th style="padding:13px;">Batch number</th>
+                <th style="padding:13px;">Product</th>
+                <th style="padding:13px;">Recipe</th>
+                <th style="padding:13px;">Date</th>
+                <th style="padding:13px;">Planned</th>
+                <th style="padding:13px;">Produced</th>
+                <th style="padding:13px;">Status</th>
+                <th style="padding:13px;">Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for batch in batches %}
+                <tr style="border-top:1px solid var(--border);">
+
+                    <td style="padding:13px;">
+                        {{ batch.batch_number }}
+                    </td>
+
+                    <td style="padding:13px;">
+                        {{ batch.recipe.product.name }}
+                    </td>
+
+                    <td style="padding:13px;">
+                        {{ batch.recipe.name }}
+                    </td>
+
+                    <td style="padding:13px;">
+                        {{ batch.production_date|date:"d M Y" }}
+                    </td>
+
+                    <td style="padding:13px;">
+                        {{ batch.planned_quantity }}
+                    </td>
+
+                    <td style="padding:13px;">
+                        {{ batch.produced_quantity }}
+                    </td>
+
+                    <td style="padding:13px;">
+                        {{ batch.get_status_display }}
+                    </td>
+
+                    <td style="padding:13px;">
+                        {% if module_access.manufacturing %}
+<a href="{% url 'manufacturing:batch_detail' business.id batch.id %}"
+                           style="color:var(--accent);text-decoration:none;">
+                            View →
+                        </a>
+{% endif %}
+                    </td>
+
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="8"
+                        style="padding:30px;text-align:center;color:var(--muted);">
+                        No production batches found.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

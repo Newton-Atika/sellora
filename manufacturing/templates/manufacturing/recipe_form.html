@@ -1,0 +1,295 @@
+
+{% extends 'manufacturing/base.html' %}
+
+{% block title %}{{ page_title }} | Sellora{% endblock %}
+
+{% block content %}
+
+<style>
+    .recipe-layout {
+        max-width: 900px;
+        margin: auto;
+    }
+
+    .recipe-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 22px;
+        margin-bottom: 18px;
+    }
+
+    .recipe-card h2 {
+        font-size: 16px;
+        margin: 0 0 8px;
+    }
+
+    .recipe-card p {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .recipe-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .recipe-field {
+        margin-bottom: 15px;
+    }
+
+    .recipe-field label {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 7px;
+        font-weight: 600;
+    }
+
+    .recipe-field input,
+    .recipe-field select,
+    .recipe-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .material-row {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1.5fr auto;
+        gap: 10px;
+        align-items: end;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .material-row label {
+        display: block;
+        font-size: 11px;
+        margin-bottom: 6px;
+    }
+
+    .material-row input,
+    .material-row select {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .remove-material {
+        color: #ef7777;
+        background: transparent;
+        border: 1px solid var(--border);
+        padding: 9px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .form-error {
+        color: #ef7777;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    @media(max-width:650px) {
+        .recipe-fields {
+            grid-template-columns: 1fr;
+        }
+
+        .material-row {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+</style>
+
+<div class="recipe-layout">
+
+    <div style="margin-bottom:22px;">
+        <div class="muted" style="font-size:11px;">MANUFACTURING</div>
+        <h1 style="margin:7px 0;">{{ page_title }}</h1>
+        <p class="muted" style="font-size:12px;">
+            Define the finished product and materials needed to manufacture it.
+        </p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="recipe-card">
+            <h2>Recipe information</h2>
+            <p>Define the product and standard production output.</p>
+
+            <div class="recipe-fields">
+                {% for field in form %}
+                    {% if field.name != 'is_active' %}
+                        <div class="recipe-field">
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% for error in field.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div style="margin-top:8px;">
+                {{ form.is_active }}
+                <label for="{{ form.is_active.id_for_label }}">
+                    Recipe is active
+                </label>
+            </div>
+        </div>
+
+
+        <div class="recipe-card">
+            <h2>Recipe materials</h2>
+            <p>
+                Add the raw materials and quantities required
+                to manufacture the defined output.
+            </p>
+
+            {{ formset.management_form }}
+
+            {% if formset.non_form_errors %}
+                <div class="form-error">
+                    {{ formset.non_form_errors }}
+                </div>
+            {% endif %}
+
+            <div id="material-rows">
+
+                {% for material_form in formset %}
+                    <div class="material-row">
+
+                        {% for hidden in material_form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+
+                        <div>
+                            <label>Material</label>
+                            {{ material_form.product }}
+
+                            {% for error in material_form.product.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div>
+                            <label>Quantity</label>
+                            {{ material_form.quantity }}
+
+                            {% for error in material_form.quantity.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div>
+                            <label>Notes</label>
+                            {{ material_form.notes }}
+                        </div>
+
+                        <div>
+                            {% if material_form.DELETE %}
+                                <label>Remove</label>
+                                {{ material_form.DELETE }}
+                            {% endif %}
+                        </div>
+
+                        {% if material_form.non_field_errors %}
+                            <div class="form-error">
+                                {{ material_form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <template id="empty-material-form">
+                <div class="material-row">
+
+                    {% for hidden in formset.empty_form.hidden_fields %}
+                        {{ hidden }}
+                    {% endfor %}
+
+                    <div>
+                        <label>Material</label>
+                        {{ formset.empty_form.product }}
+                    </div>
+
+                    <div>
+                        <label>Quantity</label>
+                        {{ formset.empty_form.quantity }}
+                    </div>
+
+                    <div>
+                        <label>Notes</label>
+                        {{ formset.empty_form.notes }}
+                    </div>
+
+                    <div>
+                        <label>Remove</label>
+                        {{ formset.empty_form.DELETE }}
+                    </div>
+
+                </div>
+            </template>
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    id="add-material">
+                + Add another material
+            </button>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
+            {% if module_access.manufacturing %}
+<a href="{% url 'manufacturing:recipe_list' business.id %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+{% endif %}
+
+            <button type="submit" class="btn btn-primary">
+                Save recipe
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const container = document.getElementById('material-rows');
+    const addButton = document.getElementById('add-material');
+    const template = document.getElementById('empty-material-form');
+
+    const totalForms = document.getElementById('id_materials-TOTAL_FORMS');
+
+    addButton.addEventListener('click', function () {
+        const index = parseInt(totalForms.value, 10);
+
+        const html = template.innerHTML.replace(
+            /__prefix__/g,
+            index
+        );
+
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = html.trim();
+
+        container.appendChild(wrapper.firstElementChild);
+
+        totalForms.value = index + 1;
+    });
+});
+</script>
+
+{% endblock %}

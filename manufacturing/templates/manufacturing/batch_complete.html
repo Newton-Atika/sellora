@@ -1,0 +1,135 @@
+
+{% extends 'manufacturing/base.html' %}
+
+{% block title %}Complete Production | Sellora{% endblock %}
+
+{% block content %}
+
+<div style="max-width:750px;margin:auto;">
+
+    <div style="margin-bottom:22px;">
+        <div class="muted" style="font-size:11px;">PRODUCTION COMPLETION</div>
+
+        <h1 style="margin:7px 0;">
+            Complete {{ batch.batch_number }}
+        </h1>
+
+        <p class="muted" style="font-size:12px;">
+            Enter actual material consumption and finished output.
+        </p>
+    </div>
+
+    <div class="panel" style="margin-bottom:18px;">
+        <div class="muted" style="font-size:11px;">Finished product</div>
+
+        <h3 style="margin:7px 0;">
+            {{ batch.recipe.product.name }}
+        </h3>
+
+        <div class="muted" style="font-size:12px;">
+            Planned output: {{ batch.planned_quantity }}
+            {{ batch.recipe.product.unit }}
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="panel">
+
+            {% if form.non_field_errors %}
+                <div style="color:#ef7777;margin-bottom:15px;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <h2 style="font-size:16px;">Material consumption</h2>
+
+            <p class="muted" style="font-size:12px;">
+                Confirm how much of each material was actually used.
+            </p>
+
+            {% for field in form %}
+                {% if field.name|slice:":9" == "material_" %}
+
+                    <div class="field" style="margin-bottom:17px;">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="muted">{{ field.help_text }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div style="color:#ef7777;font-size:11px;">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                {% endif %}
+            {% endfor %}
+
+            <div style="border-top:1px solid var(--border);margin:20px 0;"></div>
+
+            <h2 style="font-size:16px;">Production output</h2>
+
+            {% for field in form %}
+                {% if field.name != 'material_' and field.name|slice:":9" != "material_" %}
+
+                    <div class="field" style="margin-bottom:17px;">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="muted">{{ field.help_text }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div style="color:#ef7777;font-size:11px;">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                {% endif %}
+            {% endfor %}
+
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:20px;">
+                <p class="muted" style="font-size:12px;margin:0;">
+                    Completing production will deduct the recorded material
+                    quantities and add the finished output to inventory.
+                    This operation cannot be repeated on the same batch.
+                </p>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:20px;">
+
+                {% if module_access.manufacturing %}
+<a href="{% url 'manufacturing:batch_detail' business.id batch.id %}"
+                   class="btn btn-secondary">
+                    Go back
+                </a>
+{% endif %}
+
+                <button type="submit"
+                        class="btn btn-primary"
+                        onclick="return confirm('Complete this batch and update inventory?');">
+                    Confirm production
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
