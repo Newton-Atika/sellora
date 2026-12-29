@@ -1,0 +1,117 @@
+
+{% extends 'purchases/base.html' %}
+
+{% block title %}Purchases Overview | Sellora{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <h1>Purchases Overview</h1>
+        <div class="muted">Monitor supplier purchases, deliveries and payments.</div>
+    </div>
+
+    <div class="actions">
+        {% if module_access.purchases %}
+{% if module_rights.purchases.create %}
+<a href="{% url 'purchases:supplier_create' business.id %}" class="btn btn-secondary">
+            Add Supplier
+        </a>
+{% endif %}
+{% endif %}
+        {% if module_access.purchases %}
+{% if module_rights.purchases.create %}
+<a href="{% url 'purchases:purchase_create' business.id %}" class="btn">
+            + New Purchase
+        </a>
+{% endif %}
+{% endif %}
+    </div>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <div class="muted">Total Purchases</div>
+        <div class="metric">{{ total_purchases }}</div>
+    </div>
+
+    <div class="card">
+        <div class="muted">Purchase Value</div>
+        <div class="metric">{{ business.currency }} {{ total_purchase_value|floatformat:2 }}</div>
+    </div>
+
+    <div class="card">
+        <div class="muted">Outstanding Balance</div>
+        <div class="metric warning">{{ business.currency }} {{ outstanding_balance|floatformat:2 }}</div>
+    </div>
+
+    <div class="card">
+        <div class="muted">Pending Receipts</div>
+        <div class="metric">{{ pending_receipts }}</div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="topbar">
+        <div>
+            <h2>Recent Purchases</h2>
+            <div class="muted">Your latest supplier transactions.</div>
+        </div>
+        {% if module_access.purchases %}
+<a href="{% url 'purchases:purchase_list' business.id %}" class="btn btn-secondary">
+            View All
+        </a>
+{% endif %}
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Supplier</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for purchase in recent_purchases %}
+                <tr>
+                    <td>{{ purchase.reference }}</td>
+                    <td>{{ purchase.supplier.name }}</td>
+                    <td>{{ purchase.purchase_date }}</td>
+                    <td>{{ business.currency }} {{ purchase.total_amount|floatformat:2 }}</td>
+                    <td><span class="badge">{{ purchase.get_status_display }}</span></td>
+                    <td>
+                        {% if module_access.purchases %}
+<a href="{% url 'purchases:purchase_detail' business.id purchase.id %}">
+                            View
+                        </a>
+{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="muted">No purchases recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel section-gap">
+    <h2>Supplier Summary</h2>
+    <div class="metric">{{ supplier_count }}</div>
+    <div class="muted">Active suppliers registered in this business.</div>
+    <br>
+    {% if module_access.purchases %}
+<a href="{% url 'purchases:supplier_list' business.id %}" class="btn btn-secondary">
+        Manage Suppliers
+    </a>
+{% endif %}
+</div>
+
+{% endblock %}

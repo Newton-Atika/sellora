@@ -1,0 +1,61 @@
+
+{% extends 'purchases/base.html' %}
+
+{% block title %}Suppliers | Sellora{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <h1>Suppliers</h1>
+        <div class="muted">Manage the people and businesses supplying your products.</div>
+    </div>
+    {% if module_access.purchases %}
+{% if module_rights.purchases.create %}
+<a href="{% url 'purchases:supplier_create' business.id %}" class="btn">
+        + Add Supplier
+    </a>
+{% endif %}
+{% endif %}
+</div>
+
+<div class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Supplier</th>
+                    <th>Contact Person</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Outstanding</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for supplier in suppliers %}
+                <tr>
+                    <td><strong>{{ supplier.name }}</strong></td>
+                    <td>{{ supplier.contact_person|default:"—" }}</td>
+                    <td>{{ supplier.phone|default:"—" }}</td>
+                    <td>{{ supplier.email|default:"—" }}</td>
+                    <td>{{ business.currency }} {{ supplier.outstanding_balance|floatformat:2 }}</td>
+                    <td>
+                        {% if module_access.purchases %}
+<a href="{% url 'purchases:supplier_detail' business.id supplier.id %}">
+                            View
+                        </a>
+{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="muted">No suppliers added yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

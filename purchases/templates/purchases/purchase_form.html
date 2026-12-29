@@ -1,0 +1,98 @@
+
+{% extends 'purchases/base.html' %}
+
+{% block title %}New Purchase | Sellora{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <h1>New Purchase</h1>
+        <div class="muted">Record products purchased from a supplier.</div>
+    </div>
+    {% if module_access.purchases %}
+<a href="{% url 'purchases:purchase_list' business.id %}" class="btn btn-secondary">
+        Cancel
+    </a>
+{% endif %}
+</div>
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="panel">
+        <h2>Purchase Information</h2>
+
+        {{ form.non_field_errors }}
+
+        <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+            {% for field in form %}
+                <label>
+                    {{ field.label }}
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <div class="form-errors">{{ error }}</div>
+                    {% endfor %}
+                </label>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="panel section-gap">
+        <h2>Purchase Items</h2>
+        {{ formset.management_form }}
+        {{ formset.non_form_errors }}
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:45%;">Product</th>
+                        <th>Quantity</th>
+                        <th>Unit Cost</th>
+                        <th>Remove</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item_form in formset %}
+                    <tr>
+                        <td>
+                            {{ item_form.product }}
+                            {{ item_form.product.errors }}
+                        </td>
+                        <td>
+                            {{ item_form.quantity }}
+                            {{ item_form.quantity.errors }}
+                        </td>
+                        <td>
+                            {{ item_form.unit_cost }}
+                            {{ item_form.unit_cost.errors }}
+                        </td>
+                        <td>
+                            {% if item_form.DELETE %}
+                                {{ item_form.DELETE }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="muted">
+            Leave unused rows blank. To add more product lines, increase the
+            number of extra forms in PurchaseItemFormSet in forms.py.
+        </p>
+    </div>
+
+    <div class="actions section-gap">
+        <button type="submit" class="btn">Create Purchase</button>
+        {% if module_access.purchases %}
+<a href="{% url 'purchases:purchase_list' business.id %}" class="btn btn-secondary">
+            Cancel
+        </a>
+{% endif %}
+    </div>
+</form>
+
+{% endblock %}

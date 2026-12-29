@@ -1,0 +1,40 @@
+
+{% extends 'purchases/base.html' %}
+
+{% block title %}{{ page_title }} | Sellora{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <h1>{{ page_title }}</h1>
+        <div class="muted">Enter the supplier's details below.</div>
+    </div>
+    {% if module_access.purchases %}
+<a href="{% url 'purchases:supplier_list' business.id %}" class="btn btn-secondary">
+        Back to Suppliers
+    </a>
+{% endif %}
+</div>
+
+<div class="panel" style="max-width:750px;">
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <label>
+                {{ field.label }}
+                {{ field }}
+                {% for error in field.errors %}
+                    <div class="form-errors">{{ error }}</div>
+                {% endfor %}
+            </label>
+        {% endfor %}
+
+        <button type="submit" class="btn">Save Supplier</button>
+    </form>
+</div>
+
+{% endblock %}

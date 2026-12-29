@@ -1,0 +1,54 @@
+
+{% extends 'purchases/base.html' %}
+
+{% block title %}Record Payment | Sellora{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <h1>Record Supplier Payment</h1>
+        <div class="muted">
+            {{ purchase.reference }} · {{ purchase.supplier.name }}
+        </div>
+    </div>
+    {% if module_access.purchases %}
+<a href="{% url 'purchases:purchase_detail' business.id purchase.id %}" class="btn btn-secondary">
+        Back
+    </a>
+{% endif %}
+</div>
+
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+    <div class="card">
+        <div class="muted">Purchase Total</div>
+        <div class="metric">{{ business.currency }} {{ purchase.total_amount|floatformat:2 }}</div>
+    </div>
+
+    <div class="card">
+        <div class="muted">Outstanding Balance</div>
+        <div class="metric warning">{{ business.currency }} {{ purchase.balance_due|floatformat:2 }}</div>
+    </div>
+</div>
+
+<div class="panel" style="max-width:650px;">
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <label>
+                {{ field.label }}
+                {{ field }}
+                {% for error in field.errors %}
+                    <div class="form-errors">{{ error }}</div>
+                {% endfor %}
+            </label>
+        {% endfor %}
+
+        <button type="submit" class="btn">Save Payment</button>
+    </form>
+</div>
+
+{% endblock %}
