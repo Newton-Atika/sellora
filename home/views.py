@@ -16,11 +16,8 @@ def demo(request):
     return render(request, "home/demo.html")
 
 def sitemap(request):
-    return render(
-        request,
+    xml = render_to_string(
         "home/sitemap.xml",
-        {
-            "domain": "https://uzaora.com"
-        },
-        content_type="application/xml"
+        {"domain": "https://www.uzaora.com"}
     )
+    return HttpResponse(xml, content_type="application/xml")
