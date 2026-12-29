@@ -1,0 +1,91 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Create Account | Sellora{% endblock %}
+
+{% block content %}
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <h1 class="auth-heading">Create your account</h1>
+
+        <p class="auth-subtitle">
+            Get started with Sellora and take control of your business.
+        </p>
+
+        <form method="POST">
+            <style>
+                .agreement-group { margin: 18px 0 22px; }
+                .agreement-option { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0; font-size: 13px; line-height: 1.5; cursor: pointer; }
+                .agreement-option input { width: 16px; height: 16px; margin-top: 2px; flex: 0 0 16px; accent-color: #16B8A6; }
+                .agreement-group ul.errorlist { margin: 4px 0 8px 26px; color: #DC5C62; font-size: 12px; }
+            </style>
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label>First name</label>
+                {{ form.first_name }}
+                {{ form.first_name.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Last name</label>
+                {{ form.last_name }}
+                {{ form.last_name.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Email address</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                {{ form.password1 }}
+                {{ form.password1.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Confirm password</label>
+                {{ form.password2 }}
+                {{ form.password2.errors }}
+            </div>
+
+            <div class="form-group agreement-group">
+                <label class="agreement-option" for="id_accept_terms">
+                    {{ form.accept_terms }}
+                    <span>I agree to Sellora's Terms of Use.</span> <a href="{% url 'home:terms_of_use' %}">Terms of Use</a>
+                </label>
+                {{ form.accept_terms.errors }}
+
+                <label class="agreement-option" for="id_accept_privacy">
+                    {{ form.accept_privacy }}
+                    <span>I acknowledge and agree to Sellora's Privacy Policy.</span> <a href="{% url 'home:privacy_policy' %}">Privacy Policy</a>
+                </label>
+                {{ form.accept_privacy.errors }}
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Create my account
+            </button>
+
+        </form>
+        <div class="auth-footer">
+            Already have an account?
+            <a href="{% url 'accounts:login' %}">Sign in</a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
