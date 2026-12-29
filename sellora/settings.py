@@ -31,7 +31,7 @@ SECRET_KEY = os.environ.get(
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in {'1', 'true', 'yes', 'on'}
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', 'uzaora.com').split(',')
+    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', 'www.uzaora.com').split(',')
     if host.strip()
 ]
 
