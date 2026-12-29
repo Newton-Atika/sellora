@@ -1,0 +1,862 @@
+
+{% extends 'services/base.html' %}
+
+{% block title %}New Service Transaction | {{ business.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .sale-create-page {
+        width: 100%;
+        max-width: 1250px;
+        margin: 0 auto;
+        padding-bottom: 40px;
+    }
+
+    /* PAGE HEADER */
+
+    .sale-create-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 27px;
+    }
+
+    .sale-eyebrow {
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        margin-bottom: 9px;
+    }
+
+    .sale-create-header h1 {
+        font-size: 27px;
+        letter-spacing: -.7px;
+        margin: 0 0 8px;
+        font-weight: 750;
+    }
+
+    .sale-create-header p {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.7;
+    }
+
+    /* MAIN FORM */
+
+    .sale-form-card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .sale-form-section {
+        padding: 27px;
+    }
+
+    .sale-section-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        margin-bottom: 23px;
+    }
+
+    .sale-section-number {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: var(--accent-dark);
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .sale-section-header h2 {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0 0 5px;
+    }
+
+    .sale-section-header p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .sale-divider {
+        height: 1px;
+        background: var(--border);
+    }
+
+    /* CUSTOMER FORM */
+
+    .customer-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 19px;
+    }
+
+    .sale-field {
+        min-width: 0;
+    }
+
+    .sale-field.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .sale-field label {
+        display: block;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .sale-field input,
+    .sale-field select,
+    .sale-field textarea {
+        width: 100%;
+        min-height: 43px;
+        background: var(--panel2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        padding: 10px 12px;
+        font-size: 13px;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .sale-field textarea {
+        min-height: 95px;
+        resize: vertical;
+    }
+
+    .sale-field input:focus,
+    .sale-field select:focus,
+    .sale-field textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(33,199,168,.08);
+    }
+
+    .sale-field small {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.6;
+        margin-top: 6px;
+    }
+
+    .sale-field .field-error {
+        color: #ef7777;
+    }
+
+    .form-errors {
+        padding: 13px 15px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(239,119,119,.25);
+        background: rgba(239,119,119,.07);
+        color: #ef7777;
+        border-radius: 9px;
+        font-size: 12px;
+    }
+
+    /* SERVICE ITEMS */
+
+    .service-items-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .service-items-heading h3 {
+        font-size: 13px;
+        margin: 0 0 5px;
+    }
+
+    .service-items-heading p {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 0;
+    }
+
+    .service-item-row {
+        background: var(--panel2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 13px;
+        transition: border-color .2s ease;
+    }
+
+    .service-item-row:hover {
+        border-color: rgba(33,199,168,.35);
+    }
+
+    .service-item-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 17px;
+    }
+
+    .service-item-label {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 700;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+    }
+
+    .service-item-fields {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+    }
+
+    .remove-item {
+        margin-top: 15px;
+        padding-top: 13px;
+        border-top: 1px solid var(--border);
+    }
+
+    .remove-item label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--muted);
+        font-size: 11px;
+        cursor: pointer;
+    }
+
+    .remove-item input {
+        accent-color: var(--accent);
+    }
+
+    .add-service-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--panel2);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .add-service-button:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    /* DISCOUNT */
+
+    .discount-area {
+        max-width: 430px;
+    }
+
+    .discount-area .sale-field {
+        margin-top: 18px;
+    }
+
+    /* NOTICE */
+
+    .transaction-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 17px;
+        margin: 0 27px 25px;
+        border: 1px solid rgba(33,199,168,.2);
+        border-radius: 11px;
+        background: rgba(33,199,168,.045);
+    }
+
+    .notice-icon {
+        width: 29px;
+        height: 29px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: var(--accent-dark);
+        color: var(--accent);
+        flex-shrink: 0;
+        font-weight: 750;
+    }
+
+    .transaction-notice strong {
+        font-size: 12px;
+        color: var(--text);
+    }
+
+    .transaction-notice p {
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.7;
+        margin: 5px 0 0;
+    }
+
+    /* FOOTER */
+
+    .sale-form-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 19px 27px;
+        background: var(--panel2);
+        border-top: 1px solid var(--border);
+    }
+
+    .footer-hint {
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .sale-form-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sale-form-actions .btn {
+        min-height: 43px;
+    }
+
+    @media(max-width: 750px) {
+        .service-item-fields {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .service-item-fields .sale-field:first-child {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media(max-width: 600px) {
+        .sale-create-header {
+            flex-direction: column;
+        }
+
+        .sale-create-header h1 {
+            font-size: 23px;
+        }
+
+        .sale-create-header > a {
+            width: 100%;
+            text-align: center;
+        }
+
+        .sale-form-section {
+            padding: 19px;
+        }
+
+        .customer-fields {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .sale-field.full-width {
+            grid-column: auto;
+        }
+
+        .service-items-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .add-service-button {
+            width: 100%;
+        }
+
+        .service-item-row {
+            padding: 15px;
+        }
+
+        .service-item-fields {
+            grid-template-columns: 1fr;
+        }
+
+        .service-item-fields .sale-field:first-child {
+            grid-column: auto;
+        }
+
+        .transaction-notice {
+            margin: 0 19px 20px;
+        }
+
+        .sale-form-footer {
+            padding: 18px 19px;
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .sale-form-actions {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .sale-form-actions .btn {
+            width: 100%;
+            justify-content: center;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="sale-create-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="sale-create-header">
+
+        <div>
+            <div class="sale-eyebrow">SERVICE MANAGEMENT</div>
+
+            <h1>New service transaction</h1>
+
+            <p>
+                Record services delivered to a customer and create a transaction.
+            </p>
+        </div>
+
+        {% if module_access.services %}
+            <a href="{% url 'services:sale_list' business.id %}"
+               class="btn btn-secondary">
+                ← Back to transactions
+            </a>
+        {% endif %}
+
+    </div>
+
+
+    <!-- TRANSACTION FORM -->
+
+    <div class="sale-form-card">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-errors" style="margin:20px 27px 0;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+
+            <!-- CUSTOMER INFORMATION -->
+
+            <section class="sale-form-section">
+
+                <div class="sale-section-header">
+
+                    <div class="sale-section-number">01</div>
+
+                    <div>
+                        <h2>Customer information</h2>
+                        <p>
+                            Enter the customer's details for this transaction.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="customer-fields">
+
+                    {% for field in form %}
+
+                        {% if field.name != 'discount' %}
+
+                            <div class="sale-field
+                                {% if field.name == 'notes' %}full-width{% endif %}">
+
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <small>{{ field.help_text }}</small>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <small class="field-error">
+                                        {{ error }}
+                                    </small>
+                                {% endfor %}
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+
+            <div class="sale-divider"></div>
+
+
+            <!-- SERVICES PROVIDED -->
+
+            <section class="sale-form-section">
+
+                <div class="sale-section-header">
+
+                    <div class="sale-section-number">02</div>
+
+                    <div>
+                        <h2>Services provided</h2>
+                        <p>
+                            Add all the services included in this transaction.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="service-items-heading">
+
+                    <div>
+                        <h3>Transaction items</h3>
+                        <p>Specify the service, quantity and agreed unit price.</p>
+                    </div>
+
+                    <button type="button"
+                            class="add-service-button"
+                            id="add-item">
+                        <span>＋</span>
+                        Add another service
+                    </button>
+
+                </div>
+
+
+                {{ item_formset.management_form }}
+
+                {% if item_formset.non_form_errors %}
+                    <div class="form-errors">
+                        {{ item_formset.non_form_errors }}
+                    </div>
+                {% endif %}
+
+
+                <div id="service-items">
+
+                    {% for item_form in item_formset %}
+
+                        <div class="service-item-row">
+
+                            {% for hidden in item_form.hidden_fields %}
+                                {{ hidden }}
+                            {% endfor %}
+
+                            <div class="service-item-top">
+                                <span class="service-item-label">
+                                    Service item {{ forloop.counter }}
+                                </span>
+                            </div>
+
+
+                            <div class="service-item-fields">
+
+                                <div class="sale-field">
+
+                                    <label for="{{ item_form.service.id_for_label }}">
+                                        Service
+                                    </label>
+
+                                    {{ item_form.service }}
+
+                                    {% for error in item_form.service.errors %}
+                                        <small class="field-error">
+                                            {{ error }}
+                                        </small>
+                                    {% endfor %}
+
+                                </div>
+
+
+                                <div class="sale-field">
+
+                                    <label for="{{ item_form.quantity.id_for_label }}">
+                                        Quantity
+                                    </label>
+
+                                    {{ item_form.quantity }}
+
+                                    {% for error in item_form.quantity.errors %}
+                                        <small class="field-error">
+                                            {{ error }}
+                                        </small>
+                                    {% endfor %}
+
+                                </div>
+
+
+                                <div class="sale-field">
+
+                                    <label for="{{ item_form.unit_price.id_for_label }}">
+                                        Unit price
+                                    </label>
+
+                                    {{ item_form.unit_price }}
+
+                                    {% for error in item_form.unit_price.errors %}
+                                        <small class="field-error">
+                                            {{ error }}
+                                        </small>
+                                    {% endfor %}
+
+                                </div>
+
+                            </div>
+
+
+                            {% if item_form.DELETE %}
+
+                                <div class="remove-item">
+                                    <label>
+                                        {{ item_form.DELETE }}
+                                        Remove this row
+                                    </label>
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- EMPTY FORM TEMPLATE -->
+
+                <template id="empty-item-template">
+
+                    <div class="service-item-row">
+
+                        {% for hidden in item_formset.empty_form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+
+                        <div class="service-item-top">
+                            <span class="service-item-label">
+                                New service item
+                            </span>
+                        </div>
+
+                        <div class="service-item-fields">
+
+                            <div class="sale-field">
+                                <label>Service</label>
+                                {{ item_formset.empty_form.service }}
+                            </div>
+
+                            <div class="sale-field">
+                                <label>Quantity</label>
+                                {{ item_formset.empty_form.quantity }}
+                            </div>
+
+                            <div class="sale-field">
+                                <label>Unit price</label>
+                                {{ item_formset.empty_form.unit_price }}
+                            </div>
+
+                        </div>
+
+                        {% if item_formset.can_delete %}
+
+                            <div class="remove-item">
+                                <label>
+                                    {{ item_formset.empty_form.DELETE }}
+                                    Remove this row
+                                </label>
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </template>
+
+            </section>
+
+
+            <div class="sale-divider"></div>
+
+
+            <!-- DISCOUNT -->
+
+            <section class="sale-form-section">
+
+                <div class="sale-section-header">
+
+                    <div class="sale-section-number">03</div>
+
+                    <div>
+                        <h2>Transaction discount</h2>
+                        <p>
+                            Apply a discount to the overall transaction, if applicable.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="discount-area">
+
+                    <div class="sale-field">
+
+                        <label for="{{ form.discount.id_for_label }}">
+                            {{ form.discount.label }}
+                        </label>
+
+                        {{ form.discount }}
+
+                        {% if form.discount.help_text %}
+                            <small>{{ form.discount.help_text }}</small>
+                        {% endif %}
+
+                        {% for error in form.discount.errors %}
+                            <small class="field-error">
+                                {{ error }}
+                            </small>
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- TRANSACTION NOTICE -->
+
+            <div class="transaction-notice">
+
+                <div class="notice-icon">i</div>
+
+                <div>
+                    <strong>Before you save</strong>
+
+                    <p>
+                        Saving creates a draft transaction. Inventory materials
+                        linked to the selected services are deducted only after
+                        the transaction is completed.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- FORM FOOTER -->
+
+            <div class="sale-form-footer">
+
+                <div class="footer-hint">
+                    Your transaction will be saved as a draft.
+                    You can complete it after confirming service delivery.
+                </div>
+
+                <div class="sale-form-actions">
+
+                    <button type="submit" class="btn">
+                        Save draft transaction
+                    </button>
+
+                    {% if module_access.services %}
+                        <a href="{% url 'services:sale_list' business.id %}"
+                           class="btn btn-secondary">
+                            Cancel
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+(function () {
+
+    const addButton = document.getElementById('add-item');
+    const container = document.getElementById('service-items');
+    const template = document.getElementById('empty-item-template');
+
+    const totalForms = document.querySelector(
+        'input[name$="-TOTAL_FORMS"]'
+    );
+
+    if (!addButton || !container || !template || !totalForms) {
+        return;
+    }
+
+    addButton.addEventListener('click', function () {
+
+        const index = parseInt(totalForms.value, 10);
+
+        if (Number.isNaN(index)) {
+            return;
+        }
+
+        const html = template.innerHTML.replace(
+            /__prefix__/g,
+            index
+        );
+
+        container.insertAdjacentHTML('beforeend', html);
+
+        totalForms.value = index + 1;
+
+        const newRow = container.lastElementChild;
+
+        if (newRow) {
+            const firstInput = newRow.querySelector('select, input');
+
+            if (firstInput) {
+                firstInput.focus();
+            }
+        }
+
+    });
+
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,872 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Services | Sellora{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0f1117;
+            --sidebar: #151821;
+            --panel: #191e29;
+            --panel2: #202635;
+            --border: #2b3241;
+            --text: #f1f5f9;
+            --muted: #929bad;
+            --accent: #21c7a8;
+            --accent-dark: #123c37;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+        }
+
+        /* =====================================
+           MAIN LAYOUT
+        ===================================== */
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* =====================================
+           DESKTOP SIDEBAR
+        ===================================== */
+
+        .sidebar {
+            width: 245px;
+            min-width: 245px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            overflow-y: auto;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 25px 16px;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 6px;
+        }
+
+        .brand span {
+            color: var(--accent);
+        }
+
+        .business-name {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 35px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .nav-label {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin: 22px 10px 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            color: #aeb8c8;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--accent-dark);
+            color: var(--accent);
+        }
+
+        .nav-icon {
+            width: 20px;
+            flex-shrink: 0;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .workspace-link {
+            border-top: 1px solid var(--border);
+            margin-top: 25px;
+            padding-top: 18px;
+        }
+
+        /* =====================================
+           MAIN CONTENT
+        ===================================== */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            margin-left: 245px;
+        }
+
+        .topbar {
+            min-height: 72px;
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid var(--border);
+            background: #0f1117;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .workspace-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            background: var(--panel2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: 0.2s ease;
+        }
+
+        .workspace-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .content {
+            width: 100%;
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 30px;
+            min-width: 0;
+        }
+
+        /* =====================================
+           MESSAGES
+        ===================================== */
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        /* =====================================
+           SERVICE DASHBOARD
+        ===================================== */
+
+        .service-page {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .service-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .service-header-content {
+            min-width: 0;
+        }
+
+        .service-eyebrow {
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            margin-bottom: 8px;
+        }
+
+        .service-header h1 {
+            font-size: 26px;
+            font-weight: 750;
+            margin: 0 0 7px;
+            letter-spacing: -0.5px;
+        }
+
+        .service-subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .service-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            align-items: center;
+        }
+
+        /* =====================================
+           BUTTONS
+        ===================================== */
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            background: var(--accent);
+            color: #062c29;
+            padding: 10px 15px;
+            border: 0;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #19b99c;
+            color: #062c29;
+        }
+
+        .btn-secondary {
+            background: var(--panel2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* =====================================
+           KPI CARDS
+        ===================================== */
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .service-stat {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 19px;
+            min-width: 0;
+        }
+
+        .service-stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .service-stat-value {
+            font-size: 22px;
+            font-weight: 750;
+            margin-top: 10px;
+            letter-spacing: -0.5px;
+            overflow-wrap: anywhere;
+        }
+
+        .service-stat-hint {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        /* =====================================
+           PANELS
+        ===================================== */
+
+        .service-panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 22px;
+            min-width: 0;
+        }
+
+        .service-section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .service-section-heading h2 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .service-section-description {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+            line-height: 1.6;
+        }
+
+        .service-view-all {
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .service-view-all:hover {
+            text-decoration: underline;
+        }
+
+        /* =====================================
+           TRANSACTION TABLE
+        ===================================== */
+
+        .table-scroll {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .service-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 650px;
+        }
+
+        .service-table th,
+        .service-table td {
+            padding: 13px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .service-table th {
+            color: var(--muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .service-table td {
+            color: var(--text);
+        }
+
+        .service-table tbody tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .service-table a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .service-table a:hover {
+            text-decoration: underline;
+        }
+
+        /* =====================================
+           EMPTY STATES
+        ===================================== */
+
+        .service-empty {
+            padding: 35px 18px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            background: var(--panel);
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            line-height: 1.7;
+        }
+
+        /* =====================================
+           MANAGEMENT ACTIONS
+        ===================================== */
+
+        .service-management-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* =====================================
+           MOBILE NAVIGATION
+        ===================================== */
+
+        .mobile-nav {
+            display: none;
+        }
+
+        /* =====================================
+           TABLET
+        ===================================== */
+
+        @media (max-width: 1100px) {
+            .service-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .content {
+                padding: 25px 20px;
+            }
+        }
+
+        /* =====================================
+           MOBILE
+        ===================================== */
+
+        @media (max-width: 700px) {
+
+            html,
+            body {
+                width: 100%;
+                overflow-x: hidden;
+            }
+
+            .layout {
+                display: block;
+                width: 100%;
+                min-height: 100vh;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                width: 100%;
+                min-width: 0;
+                margin-left: 0;
+                padding-bottom: 90px;
+            }
+
+            .topbar {
+                width: 100%;
+                min-height: 60px;
+                height: auto;
+                padding: 11px 14px;
+                gap: 10px;
+            }
+
+            .topbar-title {
+                font-size: 13px;
+            }
+
+            .workspace-btn {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+
+            .content {
+                width: 100%;
+                max-width: 100%;
+                padding: 20px 14px 25px;
+            }
+
+            .service-header {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .service-header h1 {
+                font-size: 22px;
+            }
+
+            .service-actions {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 9px;
+            }
+
+            .service-actions .btn {
+                width: 100%;
+                padding: 11px 8px;
+                font-size: 11px;
+                white-space: normal;
+                text-align: center;
+            }
+
+            .service-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+                margin-bottom: 17px;
+            }
+
+            .service-stat {
+                padding: 14px;
+                border-radius: 10px;
+            }
+
+            .service-stat-label {
+                font-size: 11px;
+            }
+
+            .service-stat-value {
+                font-size: 18px;
+                margin-top: 8px;
+            }
+
+            .service-panel {
+                padding: 15px;
+                margin-bottom: 17px;
+            }
+
+            .service-section-heading h2 {
+                font-size: 15px;
+            }
+
+            .service-table {
+                min-width: 650px;
+            }
+
+            .service-management-actions {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 9px;
+            }
+
+            .service-management-actions .btn {
+                width: 100%;
+                white-space: normal;
+                text-align: center;
+            }
+
+            /* FIXED MOBILE BOTTOM NAVIGATION */
+
+            .mobile-nav {
+                display: flex;
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                width: 100%;
+                height: 68px;
+                padding: 5px 8px;
+                padding-bottom: env(safe-area-inset-bottom, 5px);
+                background: #151821;
+                border-top: 1px solid var(--border);
+                z-index: 9999;
+                justify-content: space-around;
+                align-items: center;
+            }
+
+            .mobile-nav a {
+                flex: 1;
+                min-width: 0;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+                color: var(--muted);
+                font-size: 10px;
+                font-weight: 600;
+                text-align: center;
+                white-space: nowrap;
+            }
+
+            .mobile-nav a.active {
+                color: var(--accent);
+            }
+
+            .mobile-nav .nav-icon {
+                font-size: 19px;
+                line-height: 1;
+            }
+        }
+
+        /* =====================================
+           VERY SMALL PHONES
+        ===================================== */
+
+        @media (max-width: 380px) {
+
+            .content {
+                padding-left: 11px;
+                padding-right: 11px;
+            }
+
+            .service-grid {
+                gap: 8px;
+            }
+
+            .service-stat {
+                padding: 11px;
+            }
+
+            .service-stat-value {
+                font-size: 16px;
+            }
+
+            .service-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .service-panel {
+                padding: 12px;
+            }
+
+            .topbar {
+                padding-left: 11px;
+                padding-right: 11px;
+            }
+
+            .workspace-btn {
+                font-size: 10px;
+                padding: 7px 8px;
+            }
+
+            .mobile-nav a {
+                font-size: 9px;
+            }
+        }
+
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- DESKTOP SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">sell<span>ora</span></div>
+
+        <div class="business-name">
+            {{ business.name }}
+        </div>
+
+        <nav>
+
+            <div class="nav-label">Service Management</div>
+
+            {% if module_access.services %}
+<a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+               href="{% url 'services:dashboard' business.id %}">
+                <span class="nav-icon">◫</span>
+                <span>Overview</span>
+            </a>
+{% endif %}
+
+            {% if module_access.services %}
+<a class="nav-link {% if request.resolver_match.url_name == 'service_list' %}active{% endif %}"
+               href="{% url 'services:service_list' business.id %}">
+                <span class="nav-icon">▤</span>
+                <span>Service catalogue</span>
+            </a>
+{% endif %}
+
+            {% if module_access.services %}
+{% if module_rights.services.create %}
+<a class="nav-link {% if request.resolver_match.url_name == 'service_create' %}active{% endif %}"
+               href="{% url 'services:service_create' business.id %}">
+                <span class="nav-icon">＋</span>
+                <span>Add service</span>
+            </a>
+{% endif %}
+{% endif %}
+
+            {% if module_access.services %}
+<a class="nav-link {% if request.resolver_match.url_name == 'sale_list' %}active{% endif %}"
+               href="{% url 'services:sale_list' business.id %}">
+                <span class="nav-icon">▦</span>
+                <span>Transactions</span>
+            </a>
+{% endif %}
+
+            {% if module_access.services %}
+{% if module_rights.services.create %}
+<a class="nav-link {% if request.resolver_match.url_name == 'sale_create' %}active{% endif %}"
+               href="{% url 'services:sale_create' business.id %}">
+                <span class="nav-icon">＋</span>
+                <span>New transaction</span>
+            </a>
+{% endif %}
+{% endif %}
+
+            <div class="workspace-link">
+
+                <a class="nav-link"
+                   href="{% url 'businesses:workspace' business.id %}">
+                    <span class="nav-icon">←</span>
+                    <span>Back to Workspace</span>
+                </a>
+
+            </div>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                Service Management
+            </div>
+
+            <a class="workspace-btn"
+               href="{% url 'businesses:workspace' business.id %}">
+                ← Workspace
+            </a>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+
+        <div class="content">
+
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- MOBILE BOTTOM NAVIGATION -->
+
+<nav class="mobile-nav">
+
+    {% if module_access.services %}
+<a href="{% url 'services:dashboard' business.id %}"
+       class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <span class="nav-icon">◫</span>
+        <span>Overview</span>
+    </a>
+{% endif %}
+
+    {% if module_access.services %}
+<a href="{% url 'services:service_list' business.id %}"
+       class="{% if request.resolver_match.url_name == 'service_list' %}active{% endif %}">
+        <span class="nav-icon">▤</span>
+        <span>Services</span>
+    </a>
+{% endif %}
+
+    {% if module_access.services %}
+<a href="{% url 'services:sale_list' business.id %}"
+       class="{% if request.resolver_match.url_name == 'sale_list' %}active{% endif %}">
+        <span class="nav-icon">▦</span>
+        <span>Transactions</span>
+    </a>
+{% endif %}
+
+</nav>
+
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
