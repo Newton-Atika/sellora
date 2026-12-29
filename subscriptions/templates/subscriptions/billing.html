@@ -1,0 +1,32 @@
+{% extends 'businesses/base.html' %}
+{% block title %}Subscription | {{ business.name }} | Sellora{% endblock %}
+{% block content %}
+<style>
+.billing-wrap{max-width:850px;margin:0 auto}.billing-head{margin-bottom:24px}.eyebrow{font-size:11px;letter-spacing:1.5px;color:var(--accent);font-weight:800}.billing-title{font-size:clamp(25px,4vw,34px);margin:8px 0}.billing-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:25px;margin-bottom:18px}.price{font-size:38px;font-weight:800;letter-spacing:-1px}.price small{font-size:13px;color:var(--muted);font-weight:500}.status{display:inline-flex;padding:7px 11px;border-radius:30px;background:#27313a;color:#b9c6d2;font-size:11px;font-weight:800}.status.active{background:#123a35;color:#72e6d1}.status.past_due{background:#49391a;color:#ffd47b}.status.suspended{background:#482326;color:#ff9b9b}.muted{color:var(--muted)}.billing-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.pay-btn{width:100%;padding:15px;border:0;border-radius:9px;background:var(--accent);color:#062b28;font-weight:800;font-size:14px;cursor:pointer}.pay-btn:hover{background:var(--accent-hover);color:#fff}.history{width:100%;border-collapse:collapse;font-size:12px}.history td,.history th{padding:12px 8px;border-bottom:1px solid var(--border);text-align:left}.history th{color:var(--muted);font-weight:600}@media(max-width:700px){.billing-grid{grid-template-columns:1fr}.billing-card{padding:19px}.history{font-size:11px}}
+</style>
+<div class="billing-wrap">
+ <div class="billing-head"><div class="eyebrow">SELLORA SUBSCRIPTION</div><h1 class="billing-title">{{ business.name }}</h1><p class="muted">Manage your business subscription and payments.</p></div>
+ <div class="billing-grid">
+  <section class="billing-card">
+   <span class="status {{ subscription.status }}">{{ subscription.get_status_display|upper }}</span>
+   <div class="muted" style="margin-top:22px;font-size:12px">SELLORA BUSINESS PLAN</div>
+   <div class="price">KSh {{ subscription.plan.amount }} <small>/ 30 days</small></div>
+   <p class="muted" style="font-size:13px;line-height:1.7">One subscription gives your entire business workspace and its team access to Sellora.</p>
+   {% if subscription.expires_at %}<p style="font-size:12px">{% if subscription.status == 'past_due' %}Payment grace period ends:{% elif subscription.status == 'suspended' %}Subscription expired:{% else %}Next renewal date:{% endif %} <strong>{% if subscription.status == 'past_due' %}{{ subscription.grace_expires_at|date:'d M Y, H:i' }}{% else %}{{ subscription.expires_at|date:'d M Y, H:i' }}{% endif %}</strong></p>{% endif %}
+   {% if subscription.status == 'active' and subscription.expires_at %}<p class="muted" style="font-size:12px">Your access is active until {{ subscription.expires_at|date:'d M Y, H:i' }}.</p>{% endif %}
+   {% if is_owner %}
+    <form method="post" action="{% url 'subscriptions:start_payment' business.id %}">{% csrf_token %}<button class="pay-btn" type="submit">{% if subscription.status == 'active' %}Renew subscription{% else %}Pay KSh {{ subscription.plan.amount }} and activate{% endif %}</button></form>
+    <p class="muted" style="font-size:11px;margin-top:12px">Secure checkout powered by Paystack. Available payment methods depend on your checkout options.</p>
+   {% else %}<p class="muted" style="font-size:12px">Only the business owner can make subscription payments. Please contact the owner.</p>{% endif %}
+  </section>
+  <section class="billing-card">
+   <h3 style="margin-top:0">Subscription policy</h3>
+   <p class="muted" style="font-size:12px;line-height:1.8">• Payment is required before a new business can use Sellora.<br>• Each payment covers 30 days.<br>• If renewal is delayed, you receive a 24-hour grace period after expiry.<br>• After the grace period, business modules are suspended until payment is confirmed.<br>• Billing and payment history remain available. Your business data is never deleted for non-payment.</p>
+   <a href="{% url 'businesses:list' %}" class="muted" style="font-size:12px">← Back to businesses</a>
+  </section>
+ </div>
+ <section class="billing-card"><h3 style="margin-top:0">Payment history</h3>
+  {% if payments %}<div style="overflow-x:auto"><table class="history"><thead><tr><th>Date</th><th>Reference</th><th>Amount</th><th>Status</th></tr></thead><tbody>{% for payment in payments %}<tr><td>{{ payment.created_at|date:'d M Y' }}</td><td>{{ payment.reference }}</td><td>KSh {{ payment.amount }}</td><td>{{ payment.get_status_display }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted" style="font-size:12px">No payments have been made yet.</p>{% endif %}
+ </section>
+</div>
+{% endblock %}
