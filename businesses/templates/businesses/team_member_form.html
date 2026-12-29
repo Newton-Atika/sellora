@@ -1,0 +1,33 @@
+{% extends 'businesses/base.html' %}
+{% block title %}Add Team Member | {{ business.name }}{% endblock %}
+{% block content %}
+<div style="max-width:780px;margin:0 auto">
+    <div class="page-head">
+        <div><div class="eyebrow">TEAM MANAGEMENT · {{ business.name }}</div><h1>Add a team member</h1><p class="page-subtitle">Create a Sellora login or connect an existing Sellora user to this business.</p></div>
+        <a class="btn btn-secondary" href="{% url 'businesses:team_list' business.id %}">← Back to team</a>
+    </div>
+    <section class="panel">
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+            <div class="field-grid">
+                <div><label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>{{ form.first_name }}{{ form.first_name.errors }}</div>
+                <div><label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>{{ form.last_name }}{{ form.last_name.errors }}</div>
+                <div><label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>{{ form.email }}{{ form.email.errors }}</div>
+                <div><label for="{{ form.role.id_for_label }}">{{ form.role.label }}</label>{{ form.role }}{{ form.role.errors }}</div>
+                <div><label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>{{ form.password }}{{ form.password.errors }}</div>
+                <div><label for="{{ form.confirm_password.id_for_label }}">{{ form.confirm_password.label }}</label>{{ form.confirm_password }}{{ form.confirm_password.errors }}</div>
+            </div>
+            <p class="muted" style="font-size:10px;line-height:1.65;margin:0 0 15px">If this email already belongs to a Sellora account, the existing login will be linked and its password will not be changed. For a new account, enter an initial password.</p>
+            <div style="padding:14px;border:1px solid var(--border);background:#141a22;border-radius:11px;font-size:11px;line-height:1.7;margin:15px 0 18px">
+                <strong style="color:var(--accent)">Account security</strong><br>
+                Passwords are securely hashed. You cannot view an existing password. Team members sign in with their email and the password provided by the owner. Password changes are managed by the owner in this version.
+            </div>
+            <div class="actions">
+                <button class="btn" type="submit">Create account & assign access</button>
+                <a class="btn btn-secondary" href="{% url 'businesses:team_list' business.id %}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

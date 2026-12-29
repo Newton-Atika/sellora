@@ -1,0 +1,50 @@
+{% extends 'businesses/base.html' %}
+{% block title %}Manage {{ member.user.get_full_name }} | {{ business.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div><div class="eyebrow">TEAM MEMBER SETTINGS · {{ business.name }}</div><h1>Access & permissions</h1><p class="page-subtitle">Review this member's business access and application permissions.</p></div>
+    <a class="btn btn-secondary" href="{% url 'businesses:team_list' business.id %}">← Back to team</a>
+</div>
+
+<section class="panel" style="margin-bottom:18px">
+    <div style="display:flex;align-items:center;gap:13px;flex-wrap:wrap">
+        <div class="avatar" style="width:50px;height:50px">{{ member.user.first_name|first|upper }}{{ member.user.last_name|first|upper }}</div>
+        <div style="flex:1;min-width:180px">
+            <div style="font-size:15px;font-weight:850">{{ member.user.get_full_name|default:member.user.email }}</div>
+            <div class="muted" style="font-size:11px;margin-top:4px;overflow-wrap:anywhere">{{ member.user.email }} · {{ member.get_role_display }}</div>
+            <div style="margin-top:7px"><span class="pill {% if not member.is_active %}off{% endif %}">{% if member.is_active %}ACTIVE MEMBERSHIP{% else %}SUSPENDED{% endif %}</span></div>
+        </div>
+    </div>
+    <div class="actions">
+        <a class="btn btn-secondary" href="{% url 'businesses:team_member_reset_password' business.id member.id %}">Reset password</a>
+        <form method="post" action="{% url 'businesses:team_member_toggle' business.id member.id %}">{% csrf_token %}<button class="btn btn-secondary" type="submit">{% if member.is_active %}Suspend access{% else %}Reactivate access{% endif %}</button></form>
+        <form method="post" action="{% url 'businesses:team_member_remove' business.id member.id %}" onsubmit="return confirm('Remove this person from this business? Their Sellora account will remain.');">{% csrf_token %}<button class="btn btn-danger" type="submit">Remove from business</button></form>
+    </div>
+</section>
+
+<section class="panel">
+    <div style="margin-bottom:15px">
+        <h2 class="section-title">Application permissions</h2>
+        <p class="section-note">Choose what this person can do inside {{ business.name }}. Permissions are enforced on the server, including when someone enters a restricted URL directly.</p>
+    </div>
+    <form method="post" action="{% url 'businesses:team_member_permissions' business.id member.id %}">
+        {% csrf_token %}
+        <div class="table-wrap">
+            <table style="min-width:560px">
+                <thead><tr><th>Application</th>{% for right,label in rights %}<th style="text-align:center">{{ label }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                    {% for row in permission_rows %}
+                        <tr>
+                            <td style="font-weight:750">{{ row.label }}</td>
+                            {% for check in row.checks %}
+                                <td style="text-align:center"><input type="checkbox" name="{{ check.key }}" id="id_{{ check.key }}" {% if check.checked %}checked{% endif %} aria-label="{{ row.label }} {{ check.key }}"></td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="actions"><button class="btn" type="submit">Save permissions</button></div>
+    </form>
+</section>
+{% endblock %}

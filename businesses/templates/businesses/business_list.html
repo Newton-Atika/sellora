@@ -1,0 +1,38 @@
+{% extends 'businesses/base.html' %}
+{% block title %}My Businesses | Sellora{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">YOUR WORKSPACES</div>
+        <h1>My businesses</h1>
+        <p class="page-subtitle">Choose a business to continue, or create a new workspace.</p>
+    </div>
+    <a href="{% url 'businesses:create' %}" class="btn">＋ Create business</a>
+</div>
+
+{% if memberships %}
+    <div class="grid">
+        {% for membership in memberships %}
+            <a href="{% url 'businesses:workspace' membership.business.id %}" class="stat-card card-link" style="display:flex;flex-direction:column;min-height:220px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+                    <div class="avatar">{{ membership.business.name|first|upper }}</div>
+                    <span class="pill">{{ membership.get_role_display }}</span>
+                </div>
+                <h2 style="font-size:18px;margin:20px 0 7px">{{ membership.business.name }}</h2>
+                <div class="muted" style="font-size:12px">{{ membership.business.get_category_display }}</div>
+                <div class="muted" style="font-size:11px;margin-top:7px">{{ membership.business.location|default:"Location not added" }}</div>
+                <div style="margin-top:auto;padding-top:22px;color:var(--accent);font-size:12px;font-weight:800">Open workspace <span aria-hidden="true">→</span></div>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <section class="panel empty-state">
+        <div class="empty-icon">▦</div>
+        <h2 style="font-size:21px;margin:0 0 9px">No business workspaces yet</h2>
+        <p class="muted" style="font-size:13px;line-height:1.7;max-width:440px;margin:0 auto 23px">
+            Create your first business workspace to start managing sales, inventory, purchases, services and finances.
+        </p>
+        <a href="{% url 'businesses:create' %}" class="btn">Create your first business <span aria-hidden="true">→</span></a>
+    </section>
+{% endif %}
+{% endblock %}

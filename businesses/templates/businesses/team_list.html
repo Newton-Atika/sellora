@@ -1,0 +1,767 @@
+
+{% extends 'businesses/base.html' %}
+{% block title %}Team & Access | {{ business.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .team-layout {
+        display: grid;
+        grid-template-columns: 245px minmax(0, 1fr);
+        min-height: calc(100vh - 68px);
+        background: #0f1117;
+    }
+
+    /* Sidebar */
+    .team-sidebar {
+        background: #151821;
+        border-right: 1px solid var(--border);
+        padding: 25px 15px;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .business-switcher {
+        padding: 14px;
+        background: #1c242d;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 27px;
+    }
+
+    .business-switcher-label {
+        font-size: 9px;
+        color: var(--muted);
+        letter-spacing: 1px;
+        font-weight: 800;
+        margin-bottom: 9px;
+    }
+
+    .business-name {
+        font-size: 13px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .business-category {
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 5px;
+    }
+
+    .switch-link {
+        display: block;
+        color: var(--accent);
+        font-size: 10px;
+        font-weight: 750;
+        margin-top: 12px;
+    }
+
+    .nav-heading {
+        font-size: 9px;
+        color: #75818e;
+        font-weight: 850;
+        letter-spacing: 1.2px;
+        padding: 0 11px;
+        margin: 0 0 10px;
+    }
+
+    .team-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .team-nav a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 12px;
+        color: #aab5c0;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 650;
+        transition: .18s ease;
+    }
+
+    .team-nav a:hover,
+    .team-nav a.active {
+        background: #20312f;
+        color: var(--accent);
+    }
+
+    .nav-icon {
+        width: 20px;
+        text-align: center;
+        font-size: 16px;
+    }
+
+    .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 25px;
+    }
+
+    .sidebar-bottom a {
+        display: block;
+        padding: 10px 12px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .sidebar-bottom a:hover {
+        color: var(--accent);
+    }
+
+    /* Main content */
+    .team-main {
+        min-width: 0;
+        width: 100%;
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 30px clamp(18px, 4vw, 45px);
+    }
+
+    .page-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+    }
+
+    .page-head h1 {
+        font-size: clamp(23px, 3vw, 30px);
+        margin: 7px 0;
+    }
+
+    .page-subtitle {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .page-head .btn {
+        white-space: nowrap;
+    }
+
+    /* Statistics */
+    .team-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 19px;
+        min-width: 0;
+    }
+
+    .stat-label {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .4px;
+    }
+
+    .stat-value {
+        font-size: 27px;
+        font-weight: 850;
+        margin-top: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Panels */
+    .team-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .panel-heading {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .section-title {
+        font-size: 14px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .section-note {
+        font-size: 10px;
+        color: var(--muted);
+        margin: 5px 0 0;
+        line-height: 1.6;
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: #143b36;
+        color: #8de9db;
+        font-size: 9px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .pill.off {
+        background: #39272a;
+        color: #f1a3a8;
+    }
+
+    /* Member rows */
+    .member-row {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+    }
+
+    .member-row:last-child {
+        border-bottom: 0;
+    }
+
+    .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #203a39;
+        color: #72e3d0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 850;
+        flex-shrink: 0;
+    }
+
+    .member-info {
+        flex: 1;
+        min-width: 170px;
+    }
+
+    .member-name {
+        font-size: 12px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .member-email {
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .member-role {
+        min-width: 110px;
+    }
+
+    .member-role-name {
+        font-size: 11px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    /* Activity */
+    .activity-panel {
+        margin-top: 18px;
+        padding: 20px;
+    }
+
+    .activity-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+    }
+
+    .activity-item {
+        padding: 13px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 11px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .activity-item:last-child {
+        border-bottom: 0;
+    }
+
+    .activity-date {
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    .access-note {
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.7;
+        margin-top: 14px;
+    }
+
+    /* Mobile navigation */
+    .mobile-nav {
+        display: none;
+    }
+
+    @media(max-width: 850px) {
+        .team-layout {
+            grid-template-columns: 205px minmax(0, 1fr);
+        }
+
+        .team-stats {
+            gap: 10px;
+        }
+
+        .stat-card {
+            padding: 15px;
+        }
+    }
+
+    @media(max-width: 700px) {
+        .team-layout {
+            display: block;
+        }
+
+        .team-sidebar {
+            display: none;
+        }
+
+        .team-main {
+            padding: 22px 14px 100px;
+        }
+
+        .page-head {
+            margin-bottom: 20px;
+        }
+
+        .page-head .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .team-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .stat-card:last-child {
+            grid-column: span 2;
+        }
+
+        .stat-value {
+            font-size: 23px;
+        }
+
+        .member-row {
+            padding: 15px;
+            gap: 10px;
+        }
+
+        .member-info {
+            min-width: calc(100% - 55px);
+        }
+
+        .member-role {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .member-row > div:last-child {
+            margin-left: auto;
+        }
+
+        .panel-heading {
+            padding: 15px;
+        }
+
+        .activity-panel {
+            padding: 16px;
+        }
+
+        .mobile-nav {
+            display: flex;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9999;
+            background: #151821;
+            border-top: 1px solid var(--border);
+            justify-content: space-around;
+            align-items: center;
+            padding: 9px 5px calc(9px + env(safe-area-inset-bottom));
+            gap: 4px;
+        }
+
+        .mobile-nav a {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: #929bad;
+            font-size: 9px;
+            font-weight: 700;
+            text-align: center;
+            padding: 5px 2px;
+            border-radius: 8px;
+        }
+
+        .mobile-nav a.active,
+        .mobile-nav a:hover {
+            color: var(--accent);
+            background: #20312f;
+        }
+
+        .mobile-nav .mobile-icon {
+            font-size: 17px;
+            line-height: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="team-layout">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="team-sidebar">
+
+        <div class="business-switcher">
+            <div class="business-switcher-label">CURRENT BUSINESS</div>
+
+            <div class="business-name">
+                {{ business.name }}
+            </div>
+
+            <div class="business-category">
+                {{ business.get_category_display }}
+            </div>
+
+            <a href="{% url 'businesses:list' %}" class="switch-link">
+                Switch business →
+            </a>
+        </div>
+
+        <div class="nav-heading">BUSINESS</div>
+
+        <nav class="team-nav">
+
+            {% if module_access.reports %}
+<a href="{% url 'reports:overview' business.id %}">
+                <span class="nav-icon">📊</span>
+                Business Report
+            </a>
+{% endif %}
+
+            {% if module_access.sales %}
+<a href="{% url 'sales:dashboard' business.id %}">
+                <span class="nav-icon">🛒</span>
+                Sales
+            </a>
+{% endif %}
+
+            {% if module_access.inventory %}
+<a href="{% url 'inventory:dashboard' business.id %}">
+                <span class="nav-icon">📦</span>
+                Inventory
+            </a>
+{% endif %}
+
+            {% if module_access.purchases %}
+<a href="{% url 'purchases:dashboard' business.id %}">
+                <span class="nav-icon">🛍️</span>
+                Purchases
+            </a>
+{% endif %}
+
+            {% if module_access.manufacturing %}
+<a href="{% url 'manufacturing:dashboard' business.id %}">
+                <span class="nav-icon">🏭</span>
+                Manufacturing
+            </a>
+{% endif %}
+
+            {% if module_access.services %}
+<a href="{% url 'services:dashboard' business.id %}">
+                <span class="nav-icon">✂️</span>
+                Services
+            </a>
+{% endif %}
+
+            {% if module_access.expenses %}
+<a href="{% url 'expenses:dashboard' business.id %}">
+                <span class="nav-icon">🧾</span>
+                Expenses
+            </a>
+{% endif %}
+
+            <a href="{% url 'businesses:team_list' business.id %}" class="active">
+                <span class="nav-icon">👥</span>
+                Team & Access
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="nav-heading">ACCOUNT</div>
+            <a href="{% url 'businesses:list' %}">My businesses</a>
+            <a href="{% url 'accounts:dashboard' %}">My account</a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="team-main">
+
+        <div class="page-head">
+
+            <div>
+                <div class="eyebrow">
+                    BUSINESS ADMINISTRATION · {{ business.name }}
+                </div>
+
+                <h1>Team & Access</h1>
+
+                <p class="page-subtitle">
+                    Manage who can access this business and the actions they are allowed to perform.
+                </p>
+            </div>
+
+            <a class="btn" href="{% url 'businesses:team_member_create' business.id %}">
+                ＋ Add team member
+            </a>
+
+        </div>
+
+
+        <!-- TEAM STATISTICS -->
+        <div class="team-stats">
+
+            <div class="stat-card">
+                <div class="stat-label">TOTAL MEMBERS</div>
+                <div class="stat-value">{{ total_count }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">ACTIVE ACCESS</div>
+                <div class="stat-value">{{ active_count }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">SUSPENDED</div>
+                <div class="stat-value">{{ inactive_count }}</div>
+            </div>
+
+        </div>
+
+
+        <!-- TEAM MEMBERS -->
+        <section class="team-panel">
+
+            <div class="panel-heading">
+
+                <div>
+                    <h2 class="section-title">
+                        People with business access
+                    </h2>
+
+                    <p class="section-note">
+                        A Sellora account can belong to more than one business.
+                    </p>
+                </div>
+
+                <span class="pill">OWNER MANAGED</span>
+
+            </div>
+
+
+            {% for member in members %}
+
+                <div class="member-row">
+
+                    <div class="avatar">
+                        {{ member.user.first_name|first|upper }}{{ member.user.last_name|first|upper }}
+                    </div>
+
+                    <div class="member-info">
+
+                        <div class="member-name">
+                            {{ member.user.get_full_name|default:member.user.email }}
+                        </div>
+
+                        <div class="member-email">
+                            {{ member.user.email }}
+                        </div>
+
+                    </div>
+
+                    <div class="member-role">
+
+                        <div class="member-role-name">
+                            {{ member.get_role_display }}
+                        </div>
+
+                        <span class="pill {% if not member.is_active %}off{% endif %}">
+                            {% if member.is_active %}
+                                ACTIVE
+                            {% else %}
+                                SUSPENDED
+                            {% endif %}
+                        </span>
+
+                    </div>
+
+                    <div>
+                        {% if member.role != 'owner' %}
+
+                            <a class="btn btn-secondary btn-small"
+                               href="{% url 'businesses:team_member_detail' business.id member.id %}">
+                                Manage member
+                            </a>
+
+                        {% else %}
+
+                            <span class="muted" style="font-size:11px">
+                                Business owner
+                            </span>
+
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div style="padding:25px;color:var(--muted);font-size:12px">
+                    No team members found.
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+
+        <!-- RECENT ACCESS ACTIVITY -->
+        <section class="team-panel activity-panel">
+
+            <div class="activity-heading">
+
+                <h2 class="section-title">
+                    Recent access activity
+                </h2>
+
+                <span class="muted" style="font-size:10px">
+                    Latest changes
+                </span>
+
+            </div>
+
+
+            {% for item in activity %}
+
+                <div class="activity-item">
+
+                    <strong>
+                        {{ item.actor.get_full_name|default:item.actor.email }}
+                    </strong>
+
+                    {{ item.get_action_display|lower }} for
+
+                    <strong>
+                        {{ item.target_user.get_full_name|default:item.target_user.email }}
+                    </strong>
+
+                    <div class="activity-date">
+                        {{ item.created_at|date:'d M Y, H:i' }}
+                        · {{ item.description }}
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <p class="muted" style="font-size:11px;margin:0">
+                    No team changes recorded yet.
+                </p>
+
+            {% endfor %}
+
+        </section>
+
+
+        <!-- ACCESS INFORMATION -->
+        <p class="access-note">
+            Removing a member revokes their access to this business only.
+            Their Sellora account and access to other businesses remain unchanged.
+        </p>
+
+    </main>
+
+</div>
+
+
+<!-- MOBILE NAVIGATION -->
+<nav class="mobile-nav">
+
+    {% if module_access.reports %}
+<a href="{% url 'reports:overview' business.id %}">
+        <span class="mobile-icon">📊</span>
+        Report
+    </a>
+{% endif %}
+
+    {% if module_access.sales %}
+<a href="{% url 'sales:dashboard' business.id %}">
+        <span class="mobile-icon">🛒</span>
+        Sales
+    </a>
+{% endif %}
+
+    {% if module_access.inventory %}
+<a href="{% url 'inventory:dashboard' business.id %}">
+        <span class="mobile-icon">📦</span>
+        Stock
+    </a>
+{% endif %}
+
+    <a href="{% url 'businesses:team_list' business.id %}" class="active">
+        <span class="mobile-icon">👥</span>
+        Team
+    </a>
+
+    <a href="{% url 'businesses:workspace' business.id %}">
+        <span class="mobile-icon">⌂</span>
+        Workspace
+    </a>
+
+</nav>
+
+{% endblock %}

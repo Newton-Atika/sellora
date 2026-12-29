@@ -1,0 +1,62 @@
+{% extends 'businesses/base.html' %}
+{% block title %}Create Business | Sellora{% endblock %}
+{% block content %}
+<div style="max-width:720px;margin:0 auto">
+    <a href="{% url 'businesses:list' %}" class="muted" style="font-size:12px;font-weight:650">← Back to my businesses</a>
+    <div style="margin:25px 0 21px">
+        <div class="eyebrow">NEW WORKSPACE</div>
+        <h1 style="margin:8px 0">Create your business</h1>
+        <p class="page-subtitle">Add the basic details for your workspace. You can manage products, services, sales, stock, manufacturing and expenses in Sellora.</p>
+    </div>
+    <div class="panel">
+        <form method="POST">
+            {% csrf_token %}
+            {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+            <div class="field-grid">
+                <div class="field-full">
+                    <label for="{{ form.name.id_for_label }}">Business name</label>
+                    {{ form.name }}{{ form.name.errors }}
+                </div>
+                <div class="field-full">
+                    <label for="{{ form.category.id_for_label }}">Business category</label>
+                    {{ form.category }}{{ form.category.errors }}
+                </div>
+                <div class="field-full" id="custom-category-container">
+                    <label for="{{ form.custom_category.id_for_label }}">Describe your business category</label>
+                    {{ form.custom_category }}{{ form.custom_category.errors }}
+                </div>
+                <div>
+                    <label for="{{ form.location.id_for_label }}">Business location</label>
+                    {{ form.location }}{{ form.location.errors }}
+                </div>
+                <div>
+                    <label for="{{ form.currency.id_for_label }}">Business currency</label>
+                    {{ form.currency }}{{ form.currency.errors }}
+                </div>
+            </div>
+            <div style="padding:14px 15px;border:1px solid #24564f;background:#142b28;border-radius:11px;margin:3px 0 20px">
+                <div style="font-size:12px;font-weight:800;color:var(--accent)">One workspace. Different ways to trade.</div>
+                <p class="muted" style="font-size:11px;line-height:1.7;margin:6px 0 0">You can buy and resell products, manufacture your own goods, offer services, or combine these activities.</p>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn" style="flex:1">Create business <span aria-hidden="true">→</span></button>
+                <a href="{% url 'businesses:list' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+    const category = document.getElementById('id_category');
+    const customContainer = document.getElementById('custom-category-container');
+    if (!category || !customContainer) return;
+    function updateCustomCategory() {
+        customContainer.hidden = category.value !== 'other';
+    }
+    category.addEventListener('change', updateCustomCategory);
+    updateCustomCategory();
+})();
+</script>
+{% endblock %}
