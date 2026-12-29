@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101D2B">
+  <title>Terms of Use | Sellora</title>
+  <meta name="description" content="The terms governing access to and use of the Sellora business-management platform.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#101D2B;--teal:#16B8A6;--ink:#1b2a38;--muted:#687887;--line:#e7edf0;--paper:#fff;--bg:#f5f8fa}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 "DM Sans",sans-serif}
+    a{color:#087f78;text-decoration:none}a:hover{text-decoration:underline}.top{background:var(--navy);color:white;padding:22px 0}
+    .wrap{width:min(1000px,calc(100% - 36px));margin:auto}.nav{display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{font:800 25px Manrope,sans-serif;color:#fff;letter-spacing:-1px}.brand span{color:var(--teal)}.back{color:#d9e7e9;font-size:14px}
+    .hero{padding:46px 0 25px}.eyebrow{color:#078f83;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+    h1,h2,h3{font-family:Manrope,sans-serif;line-height:1.3}h1{font-size:clamp(32px,5vw,46px);letter-spacing:-1.5px;margin:8px 0}
+    .meta{color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start;padding-bottom:60px}
+    aside,.content{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px #101d2b08}
+    aside{padding:20px;position:sticky;top:18px}aside strong{display:block;font:700 13px Manrope;margin-bottom:10px}aside a{display:block;padding:5px 0;font-size:13px;color:#536473}
+    .content{padding:clamp(22px,4vw,42px)}.content h2{font-size:20px;margin:34px 0 9px;padding-top:8px}.content h2:first-child{margin-top:0}
+    .content h3{font-size:16px;margin:20px 0 6px}.content p{margin:8px 0 13px}.content ul{padding-left:22px;margin:8px 0 16px}
+    .notice{background:#eaf8f6;border-left:3px solid var(--teal);padding:14px 16px;border-radius:8px;margin:18px 0}
+    footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}.footerlinks{display:flex;gap:18px;flex-wrap:wrap}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}aside{position:static}.content{padding:22px}.hero{padding-top:32px}}
+  </style>
+</head>
+<body>
+<header class="top"><div class="wrap nav"><a class="brand" href="{% url 'home:index' %}">sell<span>ora</span></a><a class="back" href="{% url 'home:index' %}">← Back to Sellora</a></div></header>
+<section class="wrap hero">
+  <div class="eyebrow">Legal · Platform terms</div><h1>Terms of Use</h1>
+  <p class="meta">Effective date: 28 December 2026 · Last updated: 28 December 2026</p>
+  <p>These Terms govern access to and use of Sellora. Please read them before creating an account or using a business workspace.</p>
+</section>
+<main class="wrap layout">
+  <aside><strong>On this page</strong>
+    <a href="#agreement">Agreement and eligibility</a><a href="#service">The Sellora service</a><a href="#accounts">Accounts and security</a><a href="#workspaces">Business workspaces and teams</a><a href="#data">Your business data</a><a href="#acceptable">Acceptable use</a><a href="#transactions">Business records and calculations</a><a href="#plans">Plans, fees and payments</a><a href="#ip">Intellectual property</a><a href="#availability">Availability and changes</a><a href="#termination">Suspension and termination</a><a href="#liability">Disclaimers and liability</a><a href="#law">Governing law</a>
+  </aside>
+  <article class="content">
+    <div class="notice"><strong>Read carefully:</strong> Sellora is business-management software. It helps users record and review business information; it does not independently verify every transaction, guarantee business outcomes, provide regulated financial services or replace professional accounting, tax or legal advice.</div>
+
+    <h2 id="agreement">1. About these Terms and acceptance</h2>
+    <p>These Terms of Use (“Terms”) form a legal agreement between you and <strong>[INSERT FULL REGISTERED LEGAL NAME]</strong>, the operator of Sellora (“Sellora”, “we”, “us” or “our”). “You” means the individual accessing Sellora or the business on whose behalf that individual is authorised to act.</p>
+    <p>By creating an account, ticking the acceptance box, accessing a workspace or using Sellora, you agree to these Terms and the <a href="{% url 'home:privacy_policy' %}">Privacy Policy</a>. If you do not agree, do not create an account or use the service.</p>
+    <p>If you accept these Terms for a business, you confirm that you are authorised to bind that business. The business is responsible for the actions of its authorised users and for ensuring that each user is permitted to access its workspace.</p>
+
+    <h2 id="eligibility">2. Eligibility and authority</h2>
+    <p>You must be legally capable of entering into a binding agreement under applicable law. Sellora accounts are intended for business owners and authorised adult users. You must provide accurate registration information and keep it reasonably up to date. You must not register using another person’s identity or claim authority you do not have.</p>
+
+    <h2 id="service">3. The Sellora service</h2>
+    <p>Sellora is a software platform designed to help businesses organise operations. Depending on the features made available and the plan selected, the platform may include:</p>
+    <ul>
+      <li>business workspaces and user/team access;</li>
+      <li>product, service and catalogue management;</li>
+      <li>inventory records, stock levels, stock movements and adjustments;</li>
+      <li>sales transactions, customer records and payment records;</li>
+      <li>purchases, supplier records and supplier payment records;</li>
+      <li>expense records and expense payment tracking;</li>
+      <li>manufacturing or production records, including batches, inputs and outputs;</li>
+      <li>service transactions and related materials, where enabled; and</li>
+      <li>dashboards, reports, summaries and business-performance indicators.</li>
+    </ul>
+    <p>Features may vary by plan, workspace configuration, release stage or availability. We may add, modify or discontinue features in accordance with these Terms and applicable law.</p>
+
+    <h2 id="accounts">4. Accounts and account security</h2>
+    <p>You are responsible for safeguarding your login credentials and for activity carried out through your account, except to the extent caused by our failure to meet a legal obligation. Do not share passwords or allow unauthorised people to use your account. Notify us promptly at <strong>[INSERT SUPPORT EMAIL]</strong> if you suspect unauthorised access, credential compromise or misuse.</p>
+    <p>You must not create duplicate or misleading accounts to evade restrictions, impersonate another person, or access a workspace without permission. We may request information reasonably necessary to verify account ownership, authority or a security concern.</p>
+
+    <h2 id="workspaces">5. Business workspaces, administrators and team members</h2>
+    <p>A business owner or authorised administrator may create a workspace, invite team members, assign roles and manage access. The business is responsible for deciding who should have access and for assigning permissions appropriate to each person’s duties.</p>
+    <p>Business administrators should promptly remove or change access when a person leaves the business or no longer requires access. The business is responsible for reviewing actions taken by its users and for maintaining appropriate internal controls. Sellora’s role-based access features, where available, are tools to assist with access management and do not replace the business’s own security procedures.</p>
+    <p>If you are invited to a workspace, you may be able to view or change business information according to the permissions assigned to you. Your use of that information must be limited to authorised business purposes.</p>
+
+    <h2 id="data">6. Your business data and privacy</h2>
+    <p>As between you and Sellora, you or the relevant business retain your rights in information and records that you or your authorised users submit to the platform (“Customer Data”). You grant Sellora a limited, non-exclusive right to host, store, reproduce, transmit, display and otherwise process Customer Data only as reasonably necessary to provide, secure, maintain and support Sellora, comply with law and perform our obligations.</p>
+    <p>You are responsible for the accuracy, legality and appropriateness of Customer Data and for ensuring that you have the rights, permissions and lawful basis needed to submit it. This includes giving any required privacy notices to customers, employees, suppliers and other individuals whose information you enter.</p>
+    <p>Where you determine the purposes and means of processing personal data in your workspace, you generally act as the data controller and Sellora generally acts as your data processor for that processing. The parties must comply with the Data Protection Act, 2019 and applicable regulations. Where required, the parties will enter into a separate data-processing agreement. The <a href="{% url 'home:privacy_policy' %}">Privacy Policy</a> explains how Sellora handles personal data for its own purposes and when providing the service.</p>
+    <p>You must not upload information that you are not authorised to use, or sensitive personal data unless the processing is necessary, lawful and supported by the safeguards required by law.</p>
+
+    <h2 id="acceptable">7. Acceptable use</h2>
+    <p>You agree that you will not, and will not allow another person to:</p>
+    <ul>
+      <li>use Sellora for an unlawful purpose, fraud, deception or infringement of another person’s rights;</li>
+      <li>access or attempt to access another user’s account or workspace without permission;</li>
+      <li>introduce malware, malicious code or harmful content, or interfere with the platform’s operation;</li>
+      <li>probe, scan or test the vulnerability of Sellora without our prior written authorisation;</li>
+      <li>reverse engineer, decompile or attempt to derive source code except to the extent such restriction is prohibited by law;</li>
+      <li>copy, resell, lease, sublicense or commercially exploit Sellora except as expressly permitted by us;</li>
+      <li>circumvent security, usage limits, subscription restrictions or access controls;</li>
+      <li>use the platform to send unlawful, unsolicited or deceptive communications;</li>
+      <li>submit false, misleading, infringing, abusive or unlawful information; or</li>
+      <li>use Sellora in a way that could damage, disable, overload or impair the service or other users’ access.</li>
+    </ul>
+    <p>We may investigate suspected misuse and take proportionate action, including restricting access, where reasonably necessary to protect users, the platform or legal rights.</p>
+
+    <h2 id="transactions">8. Business records, stock and calculations</h2>
+    <p>Sellora provides tools for recording and organising business activity. You remain responsible for entering complete and accurate information, reviewing transactions and ensuring that the records reflect what actually happened in your business.</p>
+    <p>Where the platform performs calculations or updates records as part of a configured workflow—for example, transaction totals, balances, stock movements, production inputs or report summaries—the output depends on the information entered, the selected configuration and the operation performed. You must review important entries and outputs, reconcile records with source documents and physical stock, and promptly correct errors.</p>
+    <p>Sellora does not independently confirm that a sale occurred, that a payment was received, that stock physically exists, that goods were delivered, or that a production batch achieved a stated output. Recording a payment or reference in Sellora does not itself transfer money or confirm settlement by a bank or mobile-money provider.</p>
+    <p>Reports, margins, profitability indicators, forecasts and summaries are decision-support information based on recorded data and assumptions. They are not audited accounts, tax determinations, investment recommendations or guarantees of future performance. You are responsible for obtaining professional advice where appropriate and meeting your accounting, tax, licensing and record-keeping obligations.</p>
+
+    <h2 id="plans">9. Plans, fees, subscriptions and payments</h2>
+    <p>Sellora may offer free or paid plans, trials, usage limits or optional paid features. The applicable price, billing interval, included features, taxes, renewal terms and cancellation process will be displayed or otherwise communicated before you commit to a paid plan.</p>
+    <p>If you purchase a paid plan, you authorise the applicable charges using the payment method or provider you select. You are responsible for ensuring billing information is accurate and that payments are authorised. Third-party payment providers may apply their own terms, privacy notices, fees and processing rules.</p>
+    <p>Unless the checkout or a separate written agreement states otherwise, a subscription may renew for the displayed billing period until cancelled. Cancellation, refunds, failed payments, plan changes and any applicable grace periods will be governed by the terms shown at purchase and applicable Kenyan consumer-protection law. We will not use this clause to remove any mandatory consumer right.</p>
+    <p>We may change prices or plan features prospectively. We will provide reasonable notice of material changes that affect an existing paid subscription, and any change will take effect in accordance with the notice and applicable law.</p>
+
+    <h2 id="ip">10. Intellectual property</h2>
+    <p>Sellora and its software, design, branding, interface, documentation, logos and underlying technology are owned by or licensed to the Sellora Operator and are protected by intellectual-property laws. Except for the limited right to use the service under these Terms, no ownership rights are transferred to you.</p>
+    <p>You may not use Sellora’s name, logo or branding in a way that suggests endorsement, partnership or affiliation without our written permission. You retain your rights in Customer Data, subject to the limited service licence in Section 6.</p>
+    <p>If you send suggestions or feedback, you allow us to use them to improve the service without restriction or payment, provided this does not transfer ownership of your Customer Data or disclose your confidential information.</p>
+
+    <h2 id="thirdparty">11. Third-party services and links</h2>
+    <p>Sellora may rely on or link to third-party services, including hosting, payment, email, analytics or other integrations. Those services are operated by their respective providers and may be governed by separate terms and privacy notices. We are not responsible for third-party services to the extent they are outside our reasonable control. This does not exclude any responsibility that cannot lawfully be excluded.</p>
+
+    <h2 id="availability">12. Availability, maintenance and changes</h2>
+    <p>We aim to keep Sellora available and reliable, but uninterrupted access is not guaranteed. The service may be temporarily unavailable due to maintenance, updates, technical faults, security incidents, internet or telecommunications failures, third-party outages or events beyond our reasonable control.</p>
+    <p>We may update, improve, replace or discontinue parts of Sellora. Where a change materially affects a paid service or users’ ability to access their data, we will take reasonable steps to provide notice and, where appropriate, a reasonable opportunity to export or retrieve available data, subject to security, technical and legal constraints.</p>
+    <p>You are responsible for maintaining suitable internet access, devices and software and for keeping copies of important business source documents and records. Any export or backup feature is subject to its stated availability and limitations.</p>
+
+    <h2 id="termination">13. Suspension and termination</h2>
+    <p>You may stop using Sellora and request closure of your account by contacting <strong>[INSERT SUPPORT EMAIL]</strong>, subject to any outstanding obligations and applicable law.</p>
+    <p>We may suspend or restrict access where reasonably necessary to address a security risk, suspected fraud, unlawful activity, material breach of these Terms, non-payment of undisputed fees, a legal requirement or a risk to the platform or other users. Where reasonably practicable and lawful, we will give notice and an opportunity to address the issue. Emergency action may be taken without advance notice where necessary.</p>
+    <p>On termination, your right to access the affected service ends. Data handling, export, retention and deletion will be governed by the Privacy Policy, any applicable data-processing agreement, the plan terms and legal retention requirements. Termination does not remove obligations or liabilities that arose before termination or provisions that are intended to continue.</p>
+
+    <h2 id="disclaimers">14. Disclaimers</h2>
+    <p>Sellora is provided as a software service to support business administration. To the extent permitted by law, we do not warrant that the service will be uninterrupted, error-free, suitable for every business process or capable of replacing your internal controls, professional advisers or statutory records.</p>
+    <p>We do not provide banking, payment processing, lending, insurance, investment, accounting, tax or legal services merely by providing business-management tools. Any third-party regulated service is provided by the relevant provider under its own authorisations and terms.</p>
+    <p>Nothing in these Terms excludes a consumer guarantee, statutory right, duty or remedy that cannot lawfully be excluded or limited under Kenyan law.</p>
+
+    <h2 id="liability">15. Limitation of liability</h2>
+    <p>To the extent permitted by applicable law, Sellora will not be liable for indirect or consequential loss, loss of anticipated profit, loss of business opportunity, loss of goodwill or losses arising from inaccurate or incomplete information entered by you, unauthorised actions by your users, failure to maintain your own records or your failure to review business calculations and reports.</p>
+    <p>To the extent permitted by law, Sellora’s total liability arising out of or in connection with the service will be limited to the fees paid by you to Sellora for the affected service during the twelve months immediately preceding the event giving rise to the claim. If you use a free service, the limit will be the maximum amount permitted by applicable law.</p>
+    <p>These limitations do not apply to liability that cannot lawfully be limited or excluded, including liability for fraud, wilful misconduct or any mandatory statutory rights and remedies.</p>
+
+    <h2 id="indemnity">16. Your responsibility for claims arising from your use</h2>
+    <p>You are responsible for your Customer Data, your users’ conduct and your compliance with laws applicable to your business. To the extent permitted by law, you agree to reimburse Sellora for reasonable losses, costs or claims arising directly from your unlawful use of the service, infringement of third-party rights or material breach of these Terms. This does not apply to the extent a claim was caused by Sellora’s own breach, negligence or unlawful conduct.</p>
+
+    <h2 id="changes">17. Changes to these Terms</h2>
+    <p>We may update these Terms to reflect changes to Sellora, our business arrangements or applicable law. The current version will be published on this page with a revised “Last updated” date. For material changes, we will take reasonable steps to notify users. Where the law requires fresh agreement, we will request it before the relevant continued use or transaction. If you do not agree to a change, you should stop using the affected service and may contact us about closing your account.</p>
+
+    <h2 id="law">18. Governing law and disputes</h2>
+    <p>These Terms are governed by the laws of Kenya. The parties will first try to resolve a dispute through good-faith discussions by contacting <strong>[INSERT SUPPORT/LEGAL EMAIL]</strong>. If the dispute is not resolved, either party may refer it to a court of competent jurisdiction in Kenya, subject to any mandatory dispute-resolution or consumer-protection rights that apply.</p>
+
+    <h2>19. General provisions</h2>
+    <p>If any provision is found invalid or unenforceable, the remaining provisions continue in effect. A failure or delay in enforcing a provision is not a waiver of that provision. You may not transfer your rights or obligations under these Terms without our written consent, except where applicable law permits otherwise. We may transfer these Terms as part of a lawful business restructuring or transfer, provided this does not remove mandatory rights. These Terms, together with the Privacy Policy and any applicable order or data-processing agreement, form the agreement governing your use of Sellora.</p>
+
+    <h2>20. Contact details</h2>
+    <p><strong>Sellora Operator:</strong> [INSERT FULL REGISTERED LEGAL NAME]<br><strong>Support/legal email:</strong> [INSERT SUPPORT EMAIL]<br><strong>Postal address:</strong> [INSERT POSTAL ADDRESS], Kenya<br><strong>Website:</strong> [INSERT OFFICIAL SELLORA DOMAIN]</p>
+  </article>
+</main>
+<footer><div class="wrap footerlinks"><span>© {% now "Y" %} Sellora</span><a href="{% url 'home:privacy_policy' %}">Privacy Policy</a><a href="{% url 'home:index' %}">Home</a></div></footer>
+</body></html>
