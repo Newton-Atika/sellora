@@ -1,0 +1,269 @@
+
+{% extends 'sales/base.html' %}
+
+{% block title %}{{ sale.sale_number }} | Sellora{% endblock %}
+{% block topbar_title %}Sale Details{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>{{ sale.sale_number }}</h1>
+        <p>Transaction recorded on {{ sale.sale_date|date:"d M Y" }}</p>
+    </div>
+
+    <div class="actions">
+        {% if module_access.sales %}
+<a href="{% url 'sales:sale_list' business.id %}" class="btn btn-secondary">
+            Back to sales
+        </a>
+{% endif %}
+    </div>
+</div>
+
+<div class="grid">
+
+    <div class="card">
+        <div class="metric-label">Sale total</div>
+        <div class="metric-value">{{ business.currency }} {{ sale.total_amount|floatformat:2 }}</div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Amount paid</div>
+        <div class="metric-value" style="color:var(--green)">
+            {{ business.currency }} {{ sale.amount_paid|floatformat:2 }}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Balance due</div>
+        <div class="metric-value" style="color:var(--amber)">
+            {{ business.currency }} {{ sale.balance_due|floatformat:2 }}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Gross profit</div>
+        <div class="metric-value">
+            {{ business.currency }} {{ sale.gross_profit|floatformat:2 }}
+        </div>
+        <div class="metric-note">Based on recorded product costs</div>
+    </div>
+
+</div>
+
+<div class="panel" style="margin-top:20px">
+
+    <div class="page-heading">
+        <div>
+            <h2>Transaction information</h2>
+        </div>
+
+        <div class="actions">
+            <span class="status {{ sale.status }}">
+                {{ sale.get_status_display }}
+            </span>
+
+            <span class="status {{ sale.payment_status }}">
+                {{ sale.payment_status|cut:"_"|title }}
+            </span>
+        </div>
+    </div>
+
+    <div class="form-grid">
+        <div>
+            <small class="muted">Customer</small>
+            <p>{{ sale.customer.name|default:"Walk-in customer" }}</p>
+        </div>
+
+        <div>
+            <small class="muted">Recorded by</small>
+            <p>{{ sale.created_by.get_full_name|default:sale.created_by.username }}</p>
+        </div>
+
+        <div>
+            <small class="muted">Completed by</small>
+            <p>
+                {% if sale.completed_by %}
+                    {{ sale.completed_by.get_full_name|default:sale.completed_by.username }}
+                {% else %}
+                    Not completed
+                {% endif %}
+            </p>
+        </div>
+
+        <div>
+            <small class="muted">Completion date</small>
+            <p>{{ sale.completed_at|date:"d M Y, H:i"|default:"Not completed" }}</p>
+        </div>
+    </div>
+
+    {% if sale.notes %}
+        <p><strong>Notes:</strong> {{ sale.notes }}</p>
+    {% endif %}
+
+</div>
+
+<div class="panel" style="margin-top:20px">
+
+    <h2>Products sold</h2>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Batch</th>
+                    <th>Quantity</th>
+                    <th>Unit price</th>
+                    <th>Unit cost</th>
+                    <th>Discount</th>
+                    <th>Line total</th>
+                    <th>Profit</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>
+                        <strong>{{ item.product_name }}</strong>
+                        <br>
+                        <small class="muted">{{ item.product_sku }}</small>
+                    </td>
+
+                    <td>
+                        {% if item.batch %}
+                            <strong>{{ item.batch.batch_number }}</strong><br>
+                            <small class="muted">KSh {{ item.batch.unit_cost|floatformat:2 }} per {{ item.unit }}</small>
+                        {% else %}—{% endif %}
+                    </td>
+
+                    <td>{{ item.quantity|floatformat:3 }} {{ item.unit }}</td>
+
+                    <td>{{ business.currency }} {{ item.unit_price|floatformat:2 }}</td>
+
+                    <td>{{ business.currency }} {{ item.unit_cost|floatformat:2 }}</td>
+
+                    <td>{{ business.currency }} {{ item.discount_amount|floatformat:2 }}</td>
+
+                    <td>{{ business.currency }} {{ item.line_total|floatformat:2 }}</td>
+
+                    <td>{{ business.currency }} {{ item.line_profit|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">No sale items found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="max-width:380px;margin:25px 0 0 auto">
+
+        <div class="actions" style="justify-content:space-between;margin-bottom:10px">
+            <span class="muted">Subtotal</span>
+            <strong>{{ business.currency }} {{ sale.subtotal|floatformat:2 }}</strong>
+        </div>
+
+        <div class="actions" style="justify-content:space-between;margin-bottom:10px">
+            <span class="muted">Discount</span>
+            <strong>{{ business.currency }} {{ sale.discount_total|floatformat:2 }}</strong>
+        </div>
+
+        <div class="actions" style="justify-content:space-between;margin-bottom:10px">
+            <span class="muted">Tax</span>
+            <strong>{{ business.currency }} {{ sale.tax_total|floatformat:2 }}</strong>
+        </div>
+
+        <hr style="border-color:var(--border)">
+
+        <div class="actions" style="justify-content:space-between">
+            <strong>Total</strong>
+            <strong style="font-size:20px;color:var(--accent)">
+                {{ business.currency }} {{ sale.total_amount|floatformat:2 }}
+            </strong>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="panel" style="margin-top:20px">
+
+    <div class="page-heading">
+        <div>
+            <h2>Payments</h2>
+            <p>Payments received against this sale.</p>
+        </div>
+
+        {% if sale.status == 'COMPLETED' and sale.balance_due > 0 %}
+            {% if module_access.sales %}
+{% if module_rights.sales.process %}
+<a href="{% url 'sales:sale_payment' business.id sale.id %}" class="btn">
+                + Record payment
+            </a>
+{% endif %}
+{% endif %}
+        {% endif %}
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Payment date</th>
+                    <th>Method</th>
+                    <th>Reference</th>
+                    <th>Received by</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.payment_date|date:"d M Y" }}</td>
+                    <td>{{ payment.get_payment_method_display }}</td>
+                    <td>{{ payment.reference|default:"—" }}</td>
+                    <td>{{ payment.received_by.get_full_name|default:payment.received_by.username }}</td>
+                    <td>{{ business.currency }} {{ payment.amount|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="muted">
+                        No payments have been recorded.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<div class="actions" style="margin-top:22px">
+
+    {% if sale.status == 'DRAFT' %}
+
+        <form method="post" action="{% url 'sales:sale_complete' business.id sale.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn">
+                Complete sale and deduct stock
+            </button>
+        </form>
+
+        <form method="post" action="{% url 'sales:sale_cancel' business.id sale.id %}"
+              onsubmit="return confirm('Cancel this draft sale?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                Cancel draft
+            </button>
+        </form>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

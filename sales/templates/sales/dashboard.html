@@ -1,0 +1,135 @@
+
+{% extends 'sales/base.html' %}
+
+{% block title %}Sales Dashboard | Sellora{% endblock %}
+{% block topbar_title %}Sales Overview{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Sales overview</h1>
+        <p>Understand your sales, revenue and customer payments.</p>
+    </div>
+
+    {% if module_access.sales %}
+{% if module_rights.sales.create %}
+<a href="{% url 'sales:sale_create' business.id %}" class="btn">
+        + Record a sale
+    </a>
+{% endif %}
+{% endif %}
+</div>
+
+<div class="grid">
+
+    <div class="card">
+        <div class="metric-label">Total completed sales</div>
+        <div class="metric-value">{{ total_sales }}</div>
+        <div class="metric-note">All-time transactions</div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Total sales revenue</div>
+        <div class="metric-value">{{ business.currency }} {{ total_revenue|floatformat:2 }}</div>
+        <div class="metric-note">Completed sales</div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Payments received</div>
+        <div class="metric-value">{{ business.currency }} {{ total_received|floatformat:2 }}</div>
+        <div class="metric-note">Money actually collected</div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Outstanding balances</div>
+        <div class="metric-value">{{ business.currency }} {{ outstanding_balance|floatformat:2 }}</div>
+        <div class="metric-note">Customer amounts due</div>
+    </div>
+
+</div>
+
+<div style="margin-top:20px" class="grid">
+
+    <div class="card">
+        <div class="metric-label">Today's transactions</div>
+        <div class="metric-value">{{ today_transactions }}</div>
+        <div class="metric-note">Transactions completed today</div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Today's revenue</div>
+        <div class="metric-value">{{ business.currency }} {{ today_revenue|floatformat:2 }}</div>
+        <div class="metric-note">Sales dated today</div>
+    </div>
+
+</div>
+
+<div class="panel" style="margin-top:25px">
+
+    <div class="page-heading">
+        <div>
+            <h2>Recent transactions</h2>
+            <p>Your latest recorded sales.</p>
+        </div>
+
+        {% if module_access.sales %}
+<a href="{% url 'sales:sale_list' business.id %}" class="btn btn-secondary">
+            View all
+        </a>
+{% endif %}
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Sale number</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for sale in recent_sales %}
+                <tr>
+                    <td><strong>{{ sale.sale_number }}</strong></td>
+                    <td>{{ sale.customer.name|default:"Walk-in customer" }}</td>
+                    <td>{{ sale.sale_date|date:"d M Y" }}</td>
+                    <td>{{ business.currency }} {{ sale.total_amount|floatformat:2 }}</td>
+                    <td>
+                        <span class="status {{ sale.payment_status }}">
+                            {{ sale.get_payment_status_display|default:sale.payment_status }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status {{ sale.status }}">
+                            {{ sale.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if module_access.sales %}
+<a href="{% url 'sales:sale_detail' business.id sale.id %}">
+                            View →
+                        </a>
+{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="muted">
+                        No sales have been recorded yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

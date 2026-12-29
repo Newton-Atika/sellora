@@ -1,0 +1,129 @@
+{% extends 'sales/base.html' %}
+{% block title %}New Sale | Sellora{% endblock %}
+{% block topbar_title %}Record a Sale{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Record a new sale</h1>
+        <p>Add products and create a draft transaction.</p>
+    </div>
+    {% if module_access.sales %}
+<a href="{% url 'sales:sale_list' business.id %}" class="btn btn-secondary">Back to sales</a>
+{% endif %}
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="message">{{ form.non_field_errors }}</div>{% endif %}
+    {% if formset.non_form_errors %}<div class="message">{{ formset.non_form_errors }}</div>{% endif %}
+
+    <div class="panel" style="margin-bottom:20px">
+        <h2>Sale information</h2>
+        <div class="form-grid">
+            <div class="field">
+                <label>Customer</label>
+                {{ form.customer }}{{ form.customer.errors }}
+                <small class="muted">Leave blank for a walk-in customer. {% if module_access.sales %}
+{% if module_rights.sales.create %}
+<a href="{% url 'sales:customer_create' business.id %}">Add customer</a>
+{% endif %}
+{% endif %}</small>
+            </div>
+            <div class="field">
+                <label>Sale date</label>
+                {{ form.sale_date }}{{ form.sale_date.errors }}
+            </div>
+        </div>
+        <div class="field"><label>Notes</label>{{ form.notes }}{{ form.notes.errors }}</div>
+    </div>
+
+    <div class="panel">
+        <div class="page-heading">
+            <div><h2>Products sold</h2><p>Select the exact stock batch for every tracked product line.</p></div>
+        </div>
+        {{ formset.management_form }}
+        <div class="table-wrap">
+            <table>
+                <thead><tr>
+                    <th style="min-width:220px">Product</th>
+                    <th style="min-width:280px">Stock batch / unit cost</th>
+                    <th>Quantity</th><th>Unit price</th><th>Discount</th><th>Remove</th>
+                </tr></thead>
+                <tbody id="sale-lines-body">
+                    {% for item_form in formset %}
+                    <tr>
+                        <td>{{ item_form.product }}{{ item_form.product.errors }}</td>
+                        <td>{{ item_form.batch }}{{ item_form.batch.errors }}</td>
+                        <td>{{ item_form.quantity }}{{ item_form.quantity.errors }}</td>
+                        <td>{{ item_form.unit_price }}{{ item_form.unit_price.errors }}</td>
+                        <td>{{ item_form.discount_amount }}{{ item_form.discount_amount.errors }}</td>
+                        <td>{{ item_form.DELETE }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <template id="empty-sale-row">
+            <tr>
+                <td>{{ formset.empty_form.product }}</td>
+                <td>{{ formset.empty_form.batch }}</td>
+                <td>{{ formset.empty_form.quantity }}</td>
+                <td>{{ formset.empty_form.unit_price }}</td>
+                <td>{{ formset.empty_form.discount_amount }}</td>
+                <td>{{ formset.empty_form.DELETE }}</td>
+            </tr>
+        </template>
+        <button type="button" class="btn btn-secondary" id="add-sale-line" style="margin-top:14px">+ Add another product / batch</button>
+        <p class="muted" style="margin-top:15px">Use one line per batch. You may add the same product more than once when selling from different batches. Each batch option shows its unit cost and available quantity.</p>
+    </div>
+
+    <div class="actions" style="margin-top:22px">
+        <button type="submit" class="btn">Save draft sale</button>
+        {% if module_access.sales %}
+<a href="{% url 'sales:sale_list' business.id %}" class="btn btn-secondary">Cancel</a>
+{% endif %}
+    </div>
+</form>
+
+<script>
+(function () {
+    const tbody = document.getElementById('sale-lines-body');
+    const totalForms = document.querySelector('input[name="items-TOTAL_FORMS"]');
+    const addButton = document.getElementById('add-sale-line');
+    const template = document.getElementById('empty-sale-row');
+    if (!tbody || !totalForms || !addButton || !template) return;
+
+    function filterBatches(row) {
+        const product = row.querySelector('.sale-product');
+        const batch = row.querySelector('.sale-batch');
+        if (!product || !batch) return;
+        const productId = product.value;
+        Array.from(batch.options).forEach((option, index) => {
+            if (index === 0) return;
+            option.hidden = !!(productId && option.dataset.productId !== productId);
+        });
+        const selected = batch.selectedOptions[0];
+        if (selected && selected.hidden) batch.value = '';
+    }
+
+    function wireRow(row) {
+        const product = row.querySelector('.sale-product');
+        if (product) product.addEventListener('change', () => filterBatches(row));
+        filterBatches(row);
+    }
+
+    tbody.querySelectorAll('tr').forEach(wireRow);
+    addButton.addEventListener('click', function () {
+        const index = parseInt(totalForms.value, 10);
+        if (index >= 100) { addButton.disabled = true; return; }
+        const holder = document.createElement('tbody');
+        holder.innerHTML = template.innerHTML.replaceAll('__prefix__', index).trim();
+        const row = holder.firstElementChild;
+        tbody.appendChild(row);
+        totalForms.value = index + 1;
+        wireRow(row);
+    });
+})();
+</script>
+{% endblock %}

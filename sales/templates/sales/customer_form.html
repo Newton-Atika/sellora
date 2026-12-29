@@ -1,0 +1,48 @@
+
+{% extends 'sales/base.html' %}
+
+{% block title %}Add Customer | Sellora{% endblock %}
+{% block topbar_title %}Add Customer{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Add customer</h1>
+        <p>Create a customer record for this business.</p>
+    </div>
+</div>
+
+<div class="panel" style="max-width:800px">
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="field">
+                    <label>{{ field.label }}</label>
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn">Save customer</button>
+
+            {% if module_access.sales %}
+<a href="{% url 'sales:customer_list' business.id %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+{% endif %}
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

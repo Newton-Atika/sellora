@@ -1,0 +1,123 @@
+
+{% extends 'sales/base.html' %}
+
+{% block title %}{{ customer.name }} | Sellora{% endblock %}
+{% block topbar_title %}Customer Details{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>{{ customer.name }}</h1>
+        <p>Customer profile and transaction history.</p>
+    </div>
+
+    {% if module_access.sales %}
+<a href="{% url 'sales:customer_list' business.id %}"
+       class="btn btn-secondary">
+        Back to customers
+    </a>
+{% endif %}
+</div>
+
+<div class="grid">
+
+    <div class="card">
+        <div class="metric-label">Completed transactions</div>
+        <div class="metric-value">{{ customer.total_purchases }}</div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Total purchases</div>
+        <div class="metric-value">
+            {{ business.currency }} {{ customer.total_spent|floatformat:2 }}
+        </div>
+    </div>
+
+</div>
+
+<div class="panel" style="margin-top:20px">
+
+    <h2>Customer information</h2>
+
+    <div class="form-grid">
+        <div>
+            <small class="muted">Phone</small>
+            <p>{{ customer.phone|default:"Not provided" }}</p>
+        </div>
+
+        <div>
+            <small class="muted">Email</small>
+            <p>{{ customer.email|default:"Not provided" }}</p>
+        </div>
+
+        <div>
+            <small class="muted">Location</small>
+            <p>{{ customer.location|default:"Not provided" }}</p>
+        </div>
+
+        <div>
+            <small class="muted">Address</small>
+            <p>{{ customer.address|default:"Not provided" }}</p>
+        </div>
+    </div>
+
+    {% if customer.notes %}
+        <p>{{ customer.notes }}</p>
+    {% endif %}
+
+</div>
+
+<div class="panel" style="margin-top:20px">
+
+    <h2>Sales history</h2>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Sale number</th>
+                    <th>Date</th>
+                    <th>Total</th>
+                    <th>Paid</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for sale in sales %}
+                <tr>
+                    <td>{{ sale.sale_number }}</td>
+                    <td>{{ sale.sale_date|date:"d M Y" }}</td>
+                    <td>{{ business.currency }} {{ sale.total_amount|floatformat:2 }}</td>
+                    <td>{{ business.currency }} {{ sale.amount_paid|floatformat:2 }}</td>
+                    <td>{{ business.currency }} {{ sale.balance_due|floatformat:2 }}</td>
+                    <td>
+                        <span class="status {{ sale.status }}">
+                            {{ sale.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if module_access.sales %}
+<a href="{% url 'sales:sale_detail' business.id sale.id %}">
+                            View →
+                        </a>
+{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="muted">
+                        No sales recorded for this customer.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}
