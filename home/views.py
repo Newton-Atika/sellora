@@ -22,3 +22,13 @@ def sitemap(request):
         {"domain": "https://www.uzaora.com"}
     )
     return HttpResponse(xml, content_type="application/xml")
+
+def robots_txt(request):
+    content = """User-agent: *
+Disallow: /admin/
+Disallow: /accounts/
+Disallow: /dashboard/
+
+Sitemap: https://www.uzaora.com/sitemap.xml
+"""
+    return HttpResponse(content, content_type="text/plain")
